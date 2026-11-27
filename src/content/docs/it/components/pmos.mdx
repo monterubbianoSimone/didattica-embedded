@@ -1,0 +1,40 @@
+---
+title: Il transistor PMOS
+description: L'NMOS al contrario. Substrato n, canale di lacune, source al terminale più alto e body a VDD, con lo stesso modello 3D interattivo.
+segment: pmos
+order: 5
+sim: true
+---
+import MosfetSim from '../../../../components/sims/MosfetSim.astro';
+
+Il **PMOS** è l'immagine speculare dell'[NMOS](../nmos/): tutto è invertito.
+
+| | NMOS | PMOS |
+|---|---|---|
+| Substrato | p | n (una *n-well*) |
+| Source e drain | n+ | p+ |
+| Portatori nel canale | elettroni | lacune |
+| Source | terminale più **basso** | terminale più **alto** |
+| Si accende con il gate | **sopra** il source di $V_T$ | **sotto** il source di $\lvert V_T\rvert$ |
+| Body collegato a | massa (0 V) | $V_{DD}$ |
+| Passa bene | lo 0 | l'1 |
+
+Le formule sono le stesse dell'NMOS, scritte con le tensioni "rovesciate": $V_{SG}$ al posto di $V_{GS}$, $V_{SD}$ al posto di $V_{DS}$ e $\lvert V_T\rvert$ al posto di $V_T$. In saturazione:
+
+$$
+I_{SD} = \frac{\beta_p}{2}\,(V_{SG}-\lvert V_T\rvert)^2\,(1+\lambda V_{SD}),\qquad \beta_p = \mu_p C_{ox}\,\frac{W}{L}
+$$
+
+## Perché il PMOS è più lento
+
+Le lacune si muovono peggio degli elettroni: la mobilità $\mu_p$ è circa due o tre volte più bassa di $\mu_n$. A parità di dimensioni un PMOS conduce meno corrente, per questo nei circuiti CMOS i PMOS si fanno spesso più larghi degli NMOS che li accompagnano. Nel simulatore la mobilità predefinita è 150 cm²/V·s, contro 400 dell'NMOS.
+
+## Il body a V<sub>DD</sub>
+
+Le giunzioni tra le zone p+ e il substrato n sono diodi con l'anodo dal lato p+. Per tenerli sempre spenti, il substrato n deve stare alla tensione **più alta** del circuito, cioè $V_{DD}$. Se il source scende sotto il body, la soglia aumenta in modulo: è l'effetto body, con i segni invertiti.
+
+## Provalo
+
+<MosfetSim type="p" lang="it" />
+
+Prova «Passa uno 0»: l'uscita scende ma si ferma a circa $\lvert V_T\rvert$ sopra zero, perché scendendo l'uscita resta il terminale più alto, fa da source, e la sua differenza con il gate si riduce fino alla soglia. È lo stesso problema dell'NMOS con l'1, rovesciato. La soluzione è usarli insieme, come spiegato in [Il MOSFET come interruttore](../mosfet-interruttore/).

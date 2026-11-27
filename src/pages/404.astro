@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { t } from '../i18n';
+import { homeUrl } from '../lib/routes';
+---
+<Base lang="it" title={t('it', 'notFound')} description={t('it', 'notFoundText')} alternates={{ it: homeUrl('it'), en: homeUrl('en') }}>
+  <div class="wrap" style="padding-block:48px 80px">
+    <h1>{t('it', 'notFound')}</h1>
+    <p>{t('it', 'notFoundText')} <a href={homeUrl('it')}>{t('it', 'backHome')}</a></p>
+    <p lang="en">{t('en', 'notFoundText')} <a href={homeUrl('en')}>{t('en', 'backHome')}</a></p>
+  </div>
+</Base>

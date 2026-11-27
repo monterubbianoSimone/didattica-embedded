@@ -1,0 +1,52 @@
+---
+title: The pn junction and the diode
+description: What happens when a p region touches an n region, where the depletion region comes from and why a diode conducts in one direction only.
+segment: pn-junction
+order: 2
+---
+
+A diode is simply a piece of silicon doped **p** on one side and **n** on the other. The terminal on the p side is the **anode**, the one on the n side the **cathode**. All of the diode's behaviour comes from what happens at the boundary between the two regions.
+
+## The atoms don't mix, the mobile charges do
+
+The dopant atoms (boron on one side, arsenic on the other) are locked in the lattice and stay where they are. The **mobile charges**, however, do move, but only for a short distance, and then they stop by themselves.
+
+1. **Diffusion.** The n region is full of free electrons, the p region has almost none. Like a drop of ink in water, electrons tend to spread to where there are fewer of them and cross into the p region. In the same way holes cross from p to n.
+2. **Recombination.** An electron arriving in the p region immediately finds a hole and fills it: both disappear as mobile carriers.
+3. **The fixed ions remain.** Near the boundary the mobile carriers are gone, but the ions are still there and no longer compensated: a strip of **positive ions** remains on the n side, a strip of **negative ions** on the p side. This region without mobile carriers is the **depletion region**.
+4. **The electric field stops everything.** The two strips of charge create an electric field, pointing from the n region to the p region, which pushes back the electrons and holes that would still like to cross. The more carriers cross, the more ions are uncovered and the stronger the field, until diffusion and field balance: this is **equilibrium**.
+
+The potential difference created by that field is called the **built-in potential**:
+
+$$
+V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2}
+$$
+
+In silicon it is typically between 0.7 and 0.9 V. It is a step that electrons would have to climb to get from the n region to the p region.
+
+## Forward and reverse bias
+
+- **Forward** (p anode higher than n cathode): the external voltage opposes the internal field, the step gets lower, the depletion region narrows and carriers start crossing in large numbers. The diode **conducts**, with a current that grows exponentially with the voltage.
+- **Reverse** (n cathode higher than p anode): the external voltage adds to the internal field, the step gets higher, the depletion region **widens** and almost nothing flows. The diode is **off**.
+
+The ideal diode current follows the Shockley equation:
+
+$$
+I = I_S\left(e^{V/(n\,kT/q)} - 1\right)
+$$
+
+where $I_S$ is a tiny current (around femtoamperes for diodes in integrated circuits) and $n$ a factor between 1 and 2.
+
+## How wide is the depletion region
+
+If one side is much more heavily doped than the other (like the n+ regions of transistors inside a p substrate), the depletion region extends almost entirely into the lightly doped side:
+
+$$
+x_d \approx \sqrt{\frac{2\,\varepsilon_{si}\,(V_{bi} + V_R)}{q\,N_A}}
+$$
+
+where $V_R$ is the applied reverse voltage. More reverse voltage, wider region: that is exactly what you see around the drain in the transistor simulators when you raise $V_D$.
+
+## Diodes hidden everywhere
+
+Every MOS transistor contains pn junctions: the source and drain regions form a diode with the substrate. That is why the substrate (the **body** terminal) must be held at the right voltage, the lowest in the circuit for an NMOS and the highest for a PMOS, so that those diodes always stay reverse-biased and don't steal current.

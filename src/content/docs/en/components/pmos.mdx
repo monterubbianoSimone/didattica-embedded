@@ -1,0 +1,40 @@
+---
+title: The PMOS transistor
+description: The NMOS turned inside out. n substrate, hole channel, source at the higher terminal and body at VDD, with the same interactive 3D model.
+segment: pmos
+order: 5
+sim: true
+---
+import MosfetSim from '../../../../components/sims/MosfetSim.astro';
+
+The **PMOS** is the mirror image of the [NMOS](../nmos/): everything is reversed.
+
+| | NMOS | PMOS |
+|---|---|---|
+| Substrate | p | n (an *n-well*) |
+| Source and drain | n+ | p+ |
+| Channel carriers | electrons | holes |
+| Source | **lower** terminal | **higher** terminal |
+| Turns on with the gate | $V_T$ **above** the source | $\lvert V_T\rvert$ **below** the source |
+| Body tied to | ground (0 V) | $V_{DD}$ |
+| Passes well | a 0 | a 1 |
+
+The formulas are the same as for the NMOS, written with "flipped" voltages: $V_{SG}$ instead of $V_{GS}$, $V_{SD}$ instead of $V_{DS}$ and $\lvert V_T\rvert$ instead of $V_T$. In saturation:
+
+$$
+I_{SD} = \frac{\beta_p}{2}\,(V_{SG}-\lvert V_T\rvert)^2\,(1+\lambda V_{SD}),\qquad \beta_p = \mu_p C_{ox}\,\frac{W}{L}
+$$
+
+## Why the PMOS is slower
+
+Holes move less easily than electrons: the mobility $\mu_p$ is about two to three times lower than $\mu_n$. For the same size a PMOS conducts less current, which is why in CMOS circuits PMOS transistors are often made wider than the NMOS ones next to them. In the simulator the default mobility is 150 cm²/V·s, against 400 for the NMOS.
+
+## The body at V<sub>DD</sub>
+
+The junctions between the p+ regions and the n substrate are diodes with the anode on the p+ side. To keep them always off, the n substrate must sit at the **highest** voltage in the circuit, that is $V_{DD}$. If the source drops below the body, the threshold grows in magnitude: the body effect, with the signs reversed.
+
+## Try it
+
+<MosfetSim type="p" lang="en" />
+
+Try "Pass a 0": the output falls but stops about $\lvert V_T\rvert$ above zero, because as it falls the output remains the higher terminal, acts as the source, and its difference from the gate shrinks down to the threshold. It is the NMOS problem with the 1, turned upside down. The fix is to use them together, as explained in [The MOSFET as a switch](../mosfet-as-a-switch/).

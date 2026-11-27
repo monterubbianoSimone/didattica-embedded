@@ -1,0 +1,38 @@
+---
+title: The MOS capacitor
+description: Gate, oxide and substrate with no source or drain. Accumulation, depletion and inversion, the threshold voltage and the C–V curve, with a 3D simulation.
+segment: mos-capacitor
+order: 3
+sim: true
+---
+import MoscapSim from '../../../../components/sims/MoscapSim.astro';
+
+The MOS capacitor (Metal, Oxide, Semiconductor) is a MOS transistor without source and drain: a conducting **gate**, a very thin insulating **oxide** layer and underneath the p-doped silicon **substrate**, connected to the **body** terminal (B). Understanding it means understanding half of the MOSFET.
+
+As in any capacitor, a voltage between the plates stores charge: $+Q$ on one, $-Q$ on the other. The difference is that the bottom plate is a semiconductor, and the nature of the charge that appears there changes with the voltage.
+
+## The three situations
+
+- **Accumulation** ($V_{GB} < V_{FB}$): the gate is negative and **attracts holes**, which pile up in a very thin layer under the oxide. The capacitance is that of the oxide, $C_{ox} = \varepsilon_{ox}/t_{ox}$.
+- **Depletion** ($V_{FB} < V_{GB} < V_T$): the gate is positive and **repels holes**. The boron ions remain, negative and fixed: the depletion region, which widens as the voltage rises. The capacitance drops, as if the bottom plate moved away.
+- **Inversion** ($V_{GB} > V_T$): the gate attracts so many **electrons** that they form an n-type layer under the oxide, the **inversion layer**. In a MOSFET this layer is the channel.
+
+The **flat-band voltage** $V_{FB}$ is the one at which there is no charge in the silicon: it is not zero because gate and substrate are different materials. The **threshold voltage** is the one at which the surface becomes "as n as it used to be p":
+
+$$
+V_T = V_{FB} + 2\phi_F + \frac{\sqrt{2\,q\,\varepsilon_{si}\,N_A\cdot 2\phi_F}}{C_{ox}},\qquad \phi_F = \frac{kT}{q}\ln\frac{N_A}{n_i}
+$$
+
+## Try it
+
+Move $V_G$ or press "Sweep" to let the voltage run by itself and trace the C–V curve. The frequency buttons show the difference between a slow and a fast measurement.
+
+<MoscapSim lang="en" />
+
+## Why the C–V curve depends on frequency
+
+A MOS capacitor has no source and drain to supply electrons: those in the inversion layer come only from **thermal generation** in the depletion region, which is slow (milliseconds or more). If the signal used to measure the capacitance oscillates faster, the electrons cannot follow it: only the edge of the depletion region responds and the capacitance stays at its minimum. In a MOSFET, source and drain supply electrons immediately, so the channel follows even fast signals.
+
+## The electric field
+
+The field points from positive to negative charge. In the oxide it is constant, $E_{ox} = Q_G/\varepsilon_{ox}$, often a few MV/cm. Entering the silicon it drops by about three times, because $\varepsilon_{si} \approx 3\,\varepsilon_{ox}$, then decreases linearly to zero at the edge of the depletion region. The field-versus-depth chart in the simulator shows exactly this.

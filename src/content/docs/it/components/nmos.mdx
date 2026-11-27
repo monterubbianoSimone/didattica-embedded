@@ -1,0 +1,62 @@
+---
+title: Il transistor NMOS
+description: Come il gate crea il canale, le regioni di interdizione, lineare e saturazione, l'effetto body e i campi elettrici, con modello 3D interattivo.
+segment: nmos
+order: 4
+sim: true
+---
+import MosfetSim from '../../../../components/sims/MosfetSim.astro';
+
+Un **NMOS** è un [condensatore MOS](../condensatore-mos/) a cui si aggiungono due zone fortemente drogate n, il **source** (S) e il **drain** (D), ai due lati del gate. Il risultato ha quattro terminali: gate (G), source, drain e substrato o body (B).
+
+## Il canale
+
+Tra source e drain, sotto il gate, c'è substrato p: due diodi contrapposti, quindi nessuna corrente. Se però il gate supera il source di almeno la **tensione di soglia** $V_T$, sotto l'ossido si forma lo strato di inversione: uno strato n, il **canale**, che collega source e drain. Gli elettroni del canale arrivano soprattutto dal source, che ne è pieno.
+
+Conta la differenza $V_{GS} = V_G - V_S$, non la tensione del gate da sola: il gate e il canale sono le due armature di un condensatore, e il campo che attira gli elettroni dipende dalla differenza di tensione tra le armature. Il canale si trova circa alla tensione del source.
+
+<div class="note">
+
+**Source e drain sono uguali.** Fisicamente sono due zone n+ identiche. Per un NMOS si chiama *source* il terminale a tensione più bassa: se inverti le tensioni, i ruoli si scambiano. Nel simulatore il preset «Ruoli scambiati» lo mostra.
+
+</div>
+
+## Le tre regioni di funzionamento
+
+Con $V_{ov} = V_{GS} - V_T$ (la *tensione di overdrive*) e $\beta = \mu_n C_{ox}\,W/L$:
+
+- **Interdizione** ($V_{GS} < V_T$): niente canale. Passa solo una minuscola corrente di sottosoglia, esponenziale in $V_{GS}$.
+- **Lineare** ($V_{DS} < V_{ov}$): il canale arriva fino al drain, più sottile verso il drain. Il transistor è una resistenza comandata da $V_{GS}$:
+
+$$
+I_D = \beta\left[(V_{GS}-V_T)\,V_{DS} - \frac{V_{DS}^2}{2}\right]
+$$
+
+- **Saturazione** ($V_{DS} \ge V_{ov}$): vicino al drain la differenza gate-canale scende sotto $V_T$ e il canale si **strozza** (*pinch-off*). Gli elettroni attraversano l'ultimo tratto spinti dal campo del drain, e la corrente dipende quasi solo da $V_{GS}$:
+
+$$
+I_D = \frac{\beta}{2}\,(V_{GS}-V_T)^2\,(1+\lambda V_{DS})
+$$
+
+Il fattore $\lambda$ tiene conto della *modulazione della lunghezza di canale*: più $V_{DS}$ cresce, più il punto di strozzamento si allontana dal drain e il canale effettivo si accorcia.
+
+## L'effetto body
+
+Se il source sta più in alto del substrato ($V_{SB} > 0$), la regione svuotata sotto il gate è più profonda e contiene più ioni negativi: il gate deve compensare anche quella carica, quindi serve più tensione per formare il canale. La soglia sale:
+
+$$
+V_T = V_{T0} + \gamma\left(\sqrt{2\phi_F + V_{SB}} - \sqrt{2\phi_F}\right)
+$$
+
+## Provalo
+
+Il modello 3D si gira trascinando; le due sezioni mostrano lo stesso dispositivo tagliato in verticale e in orizzontale. Le frecce verdi sono il campo elettrico. Prova i preset, poi «Passa un 1»: vedrai perché un NMOS usato come interruttore non riesce a portare l'uscita fino a $V_{DD}$.
+
+<MosfetSim type="n" lang="it" />
+
+## Cosa guardare
+
+- In **lineare** il canale è continuo e si assottiglia verso il drain: gli elettroni accelerano dove il canale è più sottile, perché la corrente deve essere la stessa in ogni punto.
+- In **saturazione** compare il punto di pinch-off e, subito dopo, un campo laterale molto più forte.
+- Alzando $V_D$ la regione svuotata attorno al drain si allarga: è la giunzione drain-substrato polarizzata in inversa.
+- Abbassando $V_B$ (body più negativo) la soglia sale e la corrente cala: è l'effetto body.

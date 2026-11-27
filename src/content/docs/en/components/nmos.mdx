@@ -1,0 +1,62 @@
+---
+title: The NMOS transistor
+description: How the gate creates the channel, the cut-off, linear and saturation regions, the body effect and the electric fields, with an interactive 3D model.
+segment: nmos
+order: 4
+sim: true
+---
+import MosfetSim from '../../../../components/sims/MosfetSim.astro';
+
+An **NMOS** is a [MOS capacitor](../mos-capacitor/) with two heavily n-doped regions added, the **source** (S) and the **drain** (D), on either side of the gate. The result has four terminals: gate (G), source, drain and substrate or body (B).
+
+## The channel
+
+Between source and drain, under the gate, there is p substrate: two back-to-back diodes, so no current. But if the gate exceeds the source by at least the **threshold voltage** $V_T$, the inversion layer forms under the oxide: an n layer, the **channel**, connecting source and drain. The channel electrons come mostly from the source, which is full of them.
+
+What matters is the difference $V_{GS} = V_G - V_S$, not the gate voltage on its own: gate and channel are the two plates of a capacitor, and the field that attracts electrons depends on the voltage difference between the plates. The channel sits at roughly the source voltage.
+
+<div class="note">
+
+**Source and drain are identical.** Physically they are two identical n+ regions. For an NMOS, the *source* is whichever terminal is at the lower voltage: if you swap the voltages, the roles swap too. In the simulator the "Swapped roles" preset shows this.
+
+</div>
+
+## The three operating regions
+
+With $V_{ov} = V_{GS} - V_T$ (the *overdrive voltage*) and $\beta = \mu_n C_{ox}\,W/L$:
+
+- **Cut-off** ($V_{GS} < V_T$): no channel. Only a tiny subthreshold current flows, exponential in $V_{GS}$.
+- **Linear** ($V_{DS} < V_{ov}$): the channel reaches the drain, thinner towards the drain. The transistor is a resistor controlled by $V_{GS}$:
+
+$$
+I_D = \beta\left[(V_{GS}-V_T)\,V_{DS} - \frac{V_{DS}^2}{2}\right]
+$$
+
+- **Saturation** ($V_{DS} \ge V_{ov}$): near the drain the gate-to-channel difference drops below $V_T$ and the channel **pinches off**. Electrons cross the last stretch pushed by the drain field, and the current depends almost only on $V_{GS}$:
+
+$$
+I_D = \frac{\beta}{2}\,(V_{GS}-V_T)^2\,(1+\lambda V_{DS})
+$$
+
+The factor $\lambda$ accounts for *channel-length modulation*: as $V_{DS}$ grows, the pinch-off point moves away from the drain and the effective channel gets shorter.
+
+## The body effect
+
+If the source sits above the substrate ($V_{SB} > 0$), the depletion region under the gate is deeper and holds more negative ions: the gate has to balance that charge too, so it takes more voltage to form the channel. The threshold rises:
+
+$$
+V_T = V_{T0} + \gamma\left(\sqrt{2\phi_F + V_{SB}} - \sqrt{2\phi_F}\right)
+$$
+
+## Try it
+
+Drag to rotate the 3D model; the two sections show the same device cut vertically and horizontally. The green arrows are the electric field. Try the presets, then "Pass a 1": you will see why an NMOS used as a switch cannot pull the output all the way to $V_{DD}$.
+
+<MosfetSim type="n" lang="en" />
+
+## What to look for
+
+- In the **linear** region the channel is continuous and thins towards the drain: electrons speed up where the channel is thinner, because the current must be the same at every point.
+- In **saturation** the pinch-off point appears and, right after it, a much stronger lateral field.
+- Raising $V_D$ widens the depletion region around the drain: that is the reverse-biased drain-substrate junction.
+- Lowering $V_B$ (body more negative) raises the threshold and reduces the current: that is the body effect.

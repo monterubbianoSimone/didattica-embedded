@@ -1,0 +1,83 @@
+/* Stile comune dei simulatori. I colori dei materiali seguono le convenzioni dei libri:
+   substrato p rosa, zone n+ blu, elettroni gialli, lacune bianche bordate di rosso. */
+.sim {
+  --stage: light-dark(#eef1f6, #181b20);
+  --pan: light-dark(#f4f6f9, #1b1e24);
+  --acc: light-dark(#2350e0, #6f8fff);
+  --p: light-dark(#f0b3bb, #a8606b);
+  --dep: light-dark(#fde6e9, #d9a3ab);
+  --pp: light-dark(#d9848f, #7e3c47);
+  --n: #3f6fe0;
+  --ch: light-dark(#1630b8, #8fb0ff);
+  --ox: light-dark(#f4ecc6, #d8cf9f);
+  --gate: #7d848f;
+  --met: light-dark(#c3c8cf, #aab0b9);
+  --fld: light-dark(#0a8a5c, #45e0a4);
+  --acl: light-dark(#c94a5c, #d76c7c);
+  --e: #ffc928; --es: #6a4b00; --h: #fff; --hs: #b03a48;
+  --ok: light-dark(#127a4a, #4fd08f);
+  --warn: light-dark(#b25b00, #ffb050);
+  --off: light-dark(#8a5560, #d99aa6);
+  display: flex; flex-direction: column; gap: 28px;
+  margin: 28px 0;
+  font-size: 16px;
+}
+.sim.pm {
+  --p: light-dark(#a9c0ef, #4f68a8); --dep: light-dark(#e2ebfd, #93a9db); --pp: light-dark(#5f82d6, #2d4a96);
+  --n: #e05a6b; --ch: light-dark(#a3122c, #ff8a9a); --e: #fff; --es: #a3122c; --h: #ffc928; --hs: #6a4b00;
+}
+.sim h3 { font-size: 20px; margin: 0 0 10px; }
+.sim-main { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1180px) { .sim-main { grid-template-columns: minmax(0, 1fr) 320px; } }
+.sim .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+.sim .tabs .sp { flex: 1; }
+.sim button.btn, .sim .tabs button {
+  font: 500 15px var(--font-text); min-height: 44px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer;
+}
+.sim .tabs button[aria-selected='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.sim button:hover { border-color: var(--acc); }
+.sim button:focus-visible, .sim input:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.sim .btn.pri { background: var(--acc); border-color: var(--acc); color: #fff; }
+.sim .stage { position: relative; height: clamp(360px, 58vh, 560px); border-radius: 16px; background: var(--stage); overflow: hidden; touch-action: none; }
+.sim .stage canvas, .sim .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sim .stage canvas { cursor: grab; }
+.sim .stage canvas:active { cursor: grabbing; }
+.sim .badge { position: absolute; left: 12px; top: 12px; padding: 6px 12px; border-radius: 999px; font: 600 14px var(--font-text); color: #fff; pointer-events: none; }
+.sim .cap { font-size: 14px; color: var(--mut); margin: 8px 0 0; }
+.sim .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 14px; }
+.sim .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sim .legend i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); }
+.sim .legend i.dot { border-radius: 50%; }
+.sim .panel { background: var(--pan); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; align-self: start; }
+.sim .sl label { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+.sim .sl label em { font-style: normal; color: var(--mut); }
+.sim .sl output { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.sim input[type='range'] { width: 100%; accent-color: var(--acc); height: 28px; margin: 2px 0 0; }
+.sim .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.sim .row .btn { flex: 1 1 auto; padding: 0 12px; font-size: 14px; }
+.sim .big { font: 700 clamp(28px, 4vw, 38px)/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr)); gap: 8px 12px; font-size: 14px; }
+.sim .kv div { display: flex; flex-direction: column; }
+.sim .kv b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sim .kv span, .sim .sub { color: var(--mut); font-size: 14px; }
+.sim .expl { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .sim .expl { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.sim .expl p { margin: 0 0 10px; }
+.sim .formula { background: var(--pan); border-radius: 12px; padding: 14px 16px; font-size: 15px; margin-bottom: 12px; }
+.sim .formula code { font: 500 15px/1.6 var(--font-text); display: block; overflow-wrap: anywhere; background: none; padding: 0; margin-top: 6px; }
+.sim .frow { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; margin-top: 8px; }
+.sim .frow > span { flex: 1; }
+.sim .frow b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sim .charts { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 820px) { .sim .charts { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.sim .fig { position: relative; height: 320px; border: 1px solid var(--line); border-radius: 14px; }
+.sim .fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sim svg text { font-family: var(--font-text); font-size: 13px; fill: var(--ink); }
+.sim .lbl { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+.sim .params { display: grid; gap: 14px 24px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.sim .derived { display: grid; gap: 8px 16px; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); margin-top: 18px; font-size: 14px; }
+.sim .derived div { background: var(--pan); border-radius: 10px; padding: 10px 12px; }
+.sim .derived b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+.sim .qrow { font-size: 14px; }
+@media (max-width: 600px) { .sim .stage { height: 380px; } .sim .tabs button { padding: 0 10px; } }

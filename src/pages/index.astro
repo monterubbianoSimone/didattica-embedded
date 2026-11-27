@@ -1,0 +1,21 @@
+---
+import { withBase } from '../lib/routes';
+const it = withBase('/it/'), en = withBase('/en/');
+---
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Didattica Embedded</title>
+    <meta http-equiv="refresh" content={`0; url=${it}`} />
+    <link rel="alternate" hreflang="it" href={it} />
+    <link rel="alternate" hreflang="en" href={en} />
+    <script is:inline define:vars={{ it, en }}>
+      // Chi ha il browser in una lingua diversa dall'italiano va alla versione inglese
+      const l = (navigator.language || 'it').toLowerCase();
+      location.replace(l.startsWith('it') ? it : en);
+    </script>
+  </head>
+  <body><p><a href={it}>Italiano</a> · <a href={en}>English</a></p></body>
+</html>

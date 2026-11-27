@@ -1,0 +1,40 @@
+---
+title: The MOSFET as a switch
+description: Why an NMOS passes a 0 well and a 1 poorly, why the PMOS is the opposite, and how the transmission gate and CMOS gates solve the problem.
+segment: mosfet-as-a-switch
+order: 6
+---
+
+In digital circuits a MOS transistor is almost always used as a **switch**: the gate decides whether the "pipe" between source and drain is open or closed. An ideal switch, though, should pass any voltage, and a single MOSFET cannot.
+
+## The NMOS: clean 0, degraded 1
+
+Put the gate at $V_{DD}$ (switch closed), one side as input and the other as output, connected to a capacitor to charge or discharge (the load $C_L$). The NMOS conducts only while $V_{GS} > V_T$, and the source is the **lower** terminal.
+
+**Passing a 0.** The input is at 0 V, so it is the source, held at 0 V. $V_{GS} = V_{DD}$ stays large the whole time and the output falls to **exactly 0 V**.
+
+**Passing a 1.** The input is at $V_{DD}$ and the output starts at 0: now the lower terminal is the output, so the output is the source. As it charges, the source rises and
+
+$$
+V_{GS} = V_{DD} - V_{out}
+$$
+
+shrinks. When $V_{out}$ reaches $V_{DD} - V_T$, $V_{GS}$ equals the threshold and the transistor switches itself off. The output stops there: **a degraded 1**. In practice it is even worse, because the source sitting above the substrate raises the threshold (body effect): with typical values the output stops around $V_{DD} - 1.3\ \text{V}$ instead of $V_{DD} - 0.7\ \text{V}$.
+
+When passing a 0 the source stays put at ground and the transistor stays strongly on; when passing a 1 the output itself acts as the source, and as it rises it turns the transistor off before reaching the top.
+
+## The PMOS: the opposite
+
+The PMOS conducts when the gate is at least $\lvert V_T\rvert$ below the source, and the source is the **higher** terminal. With the gate at 0 V it passes a 1 cleanly (the source is the input, held at $V_{DD}$) but a 0 stops at about $\lvert V_T\rvert$.
+
+You can see both cases in the simulators, with the "Pass a 1" and "Pass a 0" buttons and the transient chart:
+- [NMOS](../nmos/)
+- [PMOS](../pmos/)
+
+## The transmission gate
+
+Putting an NMOS and a PMOS **in parallel**, with gates driven by opposite signals, gives a **transmission gate**: when passing a 1 the PMOS conducts well, when passing a 0 the NMOS does. Each covers the other's weakness, and logic levels pass through intact.
+
+## Why NMOS transistors sit at the bottom of CMOS gates
+
+For the same reason, in a CMOS gate (the inverter, for example) the NMOS transistors are always connected towards **ground**: they have to pull the output to 0, which they do very well. The PMOS transistors are connected towards **$V_{DD}$**: they have to pull the output to 1, which they also do very well. This way every transistor always works with its source held still, at ground or at the supply, and the output logic levels are full.

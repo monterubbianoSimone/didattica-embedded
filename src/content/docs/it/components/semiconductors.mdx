@@ -1,0 +1,51 @@
+---
+title: Semiconduttori e drogaggio
+description: Perché nel silicio ci sono elettroni liberi o "buchi", e come si ottengono le zone di tipo n e di tipo p senza caricare elettricamente il materiale.
+segment: semiconduttori-e-drogaggio
+order: 1
+---
+
+Tutti i componenti di un sistema embedded, dal transistor più piccolo al microcontrollore, sono fatti di **silicio drogato**. Prima di parlare di diodi e transistor serve capire una cosa sola: da dove vengono le cariche che si muovono, e perché il materiale resta comunque neutro.
+
+## Il silicio puro conduce malissimo
+
+Il silicio ha **4 elettroni esterni** (di valenza). In un cristallo ogni atomo fa 4 legami con 4 vicini, e ogni legame usa una coppia di elettroni. Così ogni elettrone ha un posto preciso e nessuno è libero di girare.
+
+Per staccare un elettrone da un legame serve parecchia energia, circa $1{,}1\ \text{eV}$ (l'*energia di gap*). A temperatura ambiente ci riescono pochissimi elettroni: circa $10^{10}$ per centimetro cubo, contro circa $5\cdot10^{22}$ atomi. Per questo il silicio puro è un pessimo conduttore.
+
+## Drogaggio n: un elettrone in più che non trova posto
+
+Se al posto di un atomo di silicio metti un atomo di **arsenico** (o fosforo), che ha **5 elettroni esterni**, l'arsenico ne usa 4 per i legami con i vicini. Il quinto non ha nessun legame in cui stare: resta legato all'arsenico solo dall'attrazione del nucleo, che però è debolissima perché schermata dal cristallo intorno. Bastano circa $0{,}05\ \text{eV}$ per liberarlo, e a temperatura ambiente l'agitazione termica basta e avanza.
+
+Quell'elettrone allora gira libero per il cristallo, e l'atomo di arsenico che ha lasciato diventa uno **ione positivo fisso**, bloccato nel reticolo.
+
+<div class="note">
+
+**Ma il materiale non diventa carico?** No. "Libero" vuol dire *non impegnato in un legame*, non "in più come carica". Per ogni elettrone che gira c'è uno ione positivo fermo da qualche parte: la carica totale resta zero. È come un teatro pieno dove ogni tanto c'è una persona senza posto: può girare per la sala, ma il numero di persone non è cambiato.
+
+</div>
+
+Un silicio drogato così si chiama **di tipo n** (negativo, perché i portatori mobili sono elettroni).
+
+## Drogaggio p: un legame a cui manca un elettrone
+
+Il **boro** ha solo **3 elettroni esterni**. Messo nel reticolo, fa 3 legami completi, ma al quarto manca un elettrone: quello è un **buco**, o *lacuna*.
+
+Un elettrone di un legame vicino può saltare in quel buco con pochissima energia. Così riempie il buco lì, ma ne lascia uno nel posto da cui è partito. Poi un altro elettrone salta in quel nuovo buco, e così via. Si muovono sempre gli elettroni, ma l'effetto è che **il buco si sposta nel verso opposto**, come una bolla d'aria in una bottiglia d'acqua: l'acqua scende e la bolla sale.
+
+Il buco si comporta come una **carica positiva**, perché dove si trova c'è un elettrone in meno rispetto ai protoni dei nuclei vicini. Il boro, che si è "preso" l'elettrone in più, diventa uno **ione negativo fisso**. Anche qui il totale è zero.
+
+Un silicio drogato così si chiama **di tipo p** (positivo).
+
+## Riassunto
+
+| Tipo | Drogante | Portatori mobili | Cariche fisse | Carica totale |
+|---|---|---|---|---|
+| n | arsenico, fosforo (5 elettroni) | elettroni (−) | ioni positivi (+) | zero |
+| p | boro (3 elettroni) | lacune (+) | ioni negativi (−) | zero |
+
+Le concentrazioni tipiche di drogante vanno da $10^{15}$ a $10^{20}$ atomi per cm³: anche "tanto" drogaggio vuol dire un atomo estraneo ogni migliaio o milione di atomi di silicio.
+
+## Perché contano gli ioni fissi
+
+Gli ioni fissi sono la chiave di tutto quello che viene dopo. Quando metti a contatto una zona n e una zona p, i portatori mobili vicino al confine si annullano a vicenda e gli ioni restano "scoperti", creando un campo elettrico. È quello che succede nella [giunzione pn](../giunzione-pn/), ed è lo stesso meccanismo che, comandato da una tensione, fa funzionare il condensatore MOS e i transistor MOSFET.

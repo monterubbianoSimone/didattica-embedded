@@ -1,0 +1,38 @@
+---
+title: Il condensatore MOS
+description: Gate, ossido e substrato senza source né drain. Accumulo, svuotamento e inversione, la tensione di soglia e la curva C–V, con simulazione 3D.
+segment: condensatore-mos
+order: 3
+sim: true
+---
+import MoscapSim from '../../../../components/sims/MoscapSim.astro';
+
+Il condensatore MOS (Metallo, Ossido, Semiconduttore) è un transistor MOS a cui mancano source e drain: un **gate** conduttore, un sottilissimo strato di **ossido** isolante e sotto il **substrato** di silicio drogato p, collegato al terminale **body** (B). Capire lui vuol dire aver capito metà del MOSFET.
+
+Come in ogni condensatore, una tensione tra le armature accumula carica: $+Q$ su una, $-Q$ sull'altra. La differenza è che l'armatura inferiore è un semiconduttore, e la carica che compare lì cambia natura a seconda della tensione.
+
+## Le tre situazioni
+
+- **Accumulo** ($V_{GB} < V_{FB}$): il gate è negativo e **attira le lacune**, che si ammassano in uno strato sottilissimo sotto l'ossido. La capacità è quella dell'ossido, $C_{ox} = \varepsilon_{ox}/t_{ox}$.
+- **Svuotamento** ($V_{FB} < V_{GB} < V_T$): il gate è positivo e **respinge le lacune**. Restano gli ioni di boro, negativi e fissi: la regione svuotata, che si allarga al crescere della tensione. La capacità scende, come se l'armatura inferiore si allontanasse.
+- **Inversione** ($V_{GB} > V_T$): il gate attira così tanti **elettroni** da formare uno strato di tipo n sotto l'ossido, lo **strato di inversione**. Nel MOSFET questo strato è il canale.
+
+La **tensione di banda piatta** $V_{FB}$ è quella a cui nel silicio non c'è nessuna carica: non è zero perché gate e substrato sono materiali diversi. La **tensione di soglia** è quella a cui la superficie diventa "tanto n quanto prima era p":
+
+$$
+V_T = V_{FB} + 2\phi_F + \frac{\sqrt{2\,q\,\varepsilon_{si}\,N_A\cdot 2\phi_F}}{C_{ox}},\qquad \phi_F = \frac{kT}{q}\ln\frac{N_A}{n_i}
+$$
+
+## Provalo
+
+Muovi $V_G$ o premi «Spazzola» per far scorrere la tensione da sola e disegnare la curva C–V. Il pulsante della frequenza mostra la differenza tra una misura lenta e una veloce.
+
+<MoscapSim lang="it" />
+
+## Perché la curva C–V dipende dalla frequenza
+
+In un condensatore MOS non ci sono source e drain che forniscono elettroni: quelli dello strato di inversione vengono solo dalla **generazione termica** nella regione svuotata, che è lenta (millisecondi o più). Se il segnale con cui misuri la capacità oscilla più in fretta, gli elettroni non riescono a seguirlo: risponde solo il bordo della regione svuotata e la capacità resta al minimo. In un MOSFET invece source e drain forniscono elettroni subito, e il canale segue anche segnali veloci.
+
+## Il campo elettrico
+
+Il campo va dalla carica positiva alla negativa. Nell'ossido è costante e vale $E_{ox} = Q_G/\varepsilon_{ox}$, spesso qualche MV/cm. Entrando nel silicio cala di circa tre volte, perché $\varepsilon_{si} \approx 3\,\varepsilon_{ox}$, poi diminuisce linearmente fino a zero sul bordo della regione svuotata. Il grafico del campo lungo la verticale, nel simulatore, mostra esattamente questo.

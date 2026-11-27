@@ -1,0 +1,16 @@
+---
+import { render } from 'astro:content';
+import Doc from '../../../layouts/Doc.astro';
+import { allDocs, docParts } from '../../../lib/routes';
+import { sectionByKey } from '../../../config/sections';
+
+export async function getStaticPaths() {
+  return (await allDocs()).map((doc) => {
+    const p = docParts(doc);
+    return { params: { lang: p.lang, section: sectionByKey(p.section)!.slug[p.lang], slug: doc.data.segment }, props: { doc } };
+  });
+}
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+---
+<Doc doc={doc}><Content /></Doc>

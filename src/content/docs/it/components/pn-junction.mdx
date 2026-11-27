@@ -1,0 +1,52 @@
+---
+title: La giunzione pn e il diodo
+description: Cosa succede quando una zona p tocca una zona n, da dove nasce la regione svuotata e perché il diodo conduce in un verso solo.
+segment: giunzione-pn
+order: 2
+---
+
+Un diodo è semplicemente un pezzo di silicio drogato **p** da una parte e **n** dall'altra. Il terminale sul lato p si chiama **anodo**, quello sul lato n **catodo**. Tutto il comportamento del diodo nasce da quello che succede sul confine tra le due zone.
+
+## Gli atomi non si mescolano, le cariche mobili sì
+
+Gli atomi droganti (boro da una parte, arsenico dall'altra) sono incastrati nel reticolo e restano dove sono. Le **cariche mobili** invece si muovono, ma solo per un tratto, e poi si fermano da sole.
+
+1. **Diffusione.** Nella zona n ci sono tantissimi elettroni liberi, nella zona p quasi nessuno. Come una goccia d'inchiostro nell'acqua, gli elettroni tendono a spargersi dove sono meno e passano nella zona p. Allo stesso modo le lacune passano dalla zona p alla n.
+2. **Ricombinazione.** Un elettrone che arriva nella zona p trova subito una lacuna e la riempie: tutti e due spariscono come portatori mobili.
+3. **Restano gli ioni fissi.** Vicino al confine i portatori mobili sono spariti, ma gli ioni sono ancora lì e non sono più compensati: dal lato n resta una striscia di **ioni positivi**, dal lato p una striscia di **ioni negativi**. Questa zona senza portatori mobili è la **regione svuotata** (*depletion region*).
+4. **Il campo elettrico ferma tutto.** Le due strisce di carica creano un campo elettrico, diretto dalla zona n verso la zona p, che respinge gli elettroni e le lacune che vorrebbero ancora attraversare. Più portatori passano, più ioni restano scoperti e più il campo diventa forte, finché diffusione e campo si bilanciano: è l'**equilibrio**.
+
+La differenza di potenziale creata da quel campo si chiama **potenziale di built-in**:
+
+$$
+V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2}
+$$
+
+Nel silicio vale tipicamente tra 0,7 e 0,9 V. È un gradino che gli elettroni dovrebbero salire per passare dalla zona n alla zona p.
+
+## Polarizzazione diretta e inversa
+
+- **Diretta** (anodo p più alto del catodo n): la tensione esterna si oppone al campo interno, il gradino si abbassa, la regione svuotata si restringe e i portatori riprendono a passare in massa. Il diodo **conduce**, con una corrente che cresce in modo esponenziale con la tensione.
+- **Inversa** (catodo n più alto dell'anodo p): la tensione esterna si somma al campo interno, il gradino si alza, la regione svuotata si **allarga** e non passa quasi niente. Il diodo è **spento**.
+
+La corrente del diodo ideale segue l'equazione di Shockley:
+
+$$
+I = I_S\left(e^{V/(n\,kT/q)} - 1\right)
+$$
+
+dove $I_S$ è una corrente piccolissima (dell'ordine dei femtoampere per i diodi dei circuiti integrati) e $n$ un fattore tra 1 e 2.
+
+## Quanto è larga la regione svuotata
+
+Se un lato è molto più drogato dell'altro (come le zone n+ dei transistor dentro un substrato p), la regione svuotata si estende quasi tutta nel lato meno drogato:
+
+$$
+x_d \approx \sqrt{\frac{2\,\varepsilon_{si}\,(V_{bi} + V_R)}{q\,N_A}}
+$$
+
+dove $V_R$ è la tensione inversa applicata. Più tensione inversa, più la regione si allarga: è proprio quello che si vede nei simulatori dei transistor attorno al drain quando alzi $V_D$.
+
+## Diodi nascosti dappertutto
+
+Ogni transistor MOS contiene giunzioni pn: le zone di source e drain formano un diodo con il substrato. Per questo il substrato (il terminale **body**) va tenuto alla tensione giusta, la più bassa del circuito per un NMOS e la più alta per un PMOS, così quei diodi restano sempre polarizzati in inversa e non rubano corrente.

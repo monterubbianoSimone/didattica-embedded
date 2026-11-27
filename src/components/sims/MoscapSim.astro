@@ -1,0 +1,95 @@
+---
+/**
+ * Simulatore interattivo del condensatore MOS.
+ * Uso in MDX:  <MoscapSim lang="it" />
+ */
+import type { Lang } from '../../i18n';
+import { moscapStrings } from '../../sims/moscap/strings';
+import '../../styles/sim.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const S = moscapStrings(lang);
+const pre = ['acc', 'fb', 'dep', 'inv'];
+---
+<div class="sim" id="sim-moscap" data-sim="moscap" data-lang={lang} data-pagefind-ignore>
+  <div class="sim-main">
+    <section>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-r="t-3d" aria-selected="true">{S.tabs[0]}</button>
+        <button role="tab" data-r="t-v" aria-selected="false">{S.tabs[1]}</button>
+        <button role="tab" data-r="t-h" aria-selected="false">{S.tabs[2]}</button>
+        <span class="sp"></span>
+        <button class="btn" data-r="fe">{S.fieldBtn(true)}</button>
+        <button class="btn" data-r="cut">{S.cutBtn(true)}</button>
+        <button class="btn" data-r="rv">{S.center}</button>
+      </div>
+      <div class="stage" data-r="stage">
+        <canvas data-r="cv"></canvas>
+        <svg data-r="sv" style="display:none"></svg>
+        <div class="badge" data-r="badge"></div>
+      </div>
+      <p class="cap" data-r="cap"></p>
+      <div class="legend">
+        {S.legend.map((a) => (
+          <span><i class={a[2] ? 'dot' : ''} style={`background:${a[0]}${a[3] ? ';border:1.5px solid ' + a[3] : ''}`}></i>{a[1]}</span>
+        ))}
+      </div>
+    </section>
+    <aside class="panel">
+      <div>
+        <div class="sub">{S.bigLabel}</div>
+        <div class="big" data-r="bigC"></div>
+        <p class="sub" data-r="bigC2" style="margin:6px 0 0"></p>
+      </div>
+      <div class="kv" data-r="kv"></div>
+      <div data-r="vsl"></div>
+      <div>
+        <div class="sub">{S.freqTitle}</div>
+        <div class="row"><button class="btn" data-r="fL">{S.freq[0]}</button><button class="btn" data-r="fH">{S.freq[1]}</button></div>
+      </div>
+      <div>
+        <div class="sub">{S.presetsTitle}</div>
+        <div class="row">{pre.map((p, i) => <button class="btn" data-pre={p}>{S.presets[i]}</button>)}</div>
+      </div>
+      <div class="row">
+        <button class="btn pri" data-r="sw" set:html={S.sweep} />
+        <button class="btn" data-r="sx">{S.stop}</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="expl">
+    <div><h3 data-r="eh"></h3><div data-r="et"></div></div>
+    <div>
+      <div class="formula" data-r="ff"></div>
+      <div class="formula"><div class="sub">{S.eqTitle}</div><code data-r="ef"></code></div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div><h3>{S.cvTitle}</h3><div class="fig"><svg data-r="cvp"></svg></div><p class="cap" set:html={S.cvCap} /></div>
+    <div><h3>{S.qTitle}</h3><div class="qbox" data-r="qb"></div><p class="cap">{S.qCap}</p></div>
+    <div><h3>{S.epTitle}</h3><div class="fig"><svg data-r="ep"></svg></div><p class="cap">{S.epCap}</p></div>
+  </div>
+
+  <div>
+    <h3>{S.paramsTitle}</h3>
+    <div class="params" data-r="psl"></div>
+    <div class="derived" data-r="der"></div>
+    <div class="row" style="margin-top:16px;max-width:360px"><button class="btn" data-r="rst">{S.reset}</button></div>
+    <p class="cap">{S.footNote}</p>
+  </div>
+</div>
+
+<style is:global>
+  .sim .qbox { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; min-height: 320px; justify-content: center; }
+  .sim .qbar { position: relative; height: 16px; background: var(--pan); border-radius: 4px; margin-top: 4px; }
+  .sim .qmid { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--ink); }
+  .sim .qval { position: absolute; top: 0; bottom: 0; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 3px; }
+</style>
+
+<script>
+  import { initMoscap } from '../../sims/moscap/moscap';
+  document.querySelectorAll<HTMLElement>('[data-sim="moscap"]').forEach((el) => initMoscap(el));
+</script>

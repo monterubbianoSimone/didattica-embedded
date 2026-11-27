@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import { t, type Lang } from '../i18n';
+import { searchUrl, withBase } from '../lib/routes';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const alternates = { it: searchUrl('it'), en: searchUrl('en') };
+---
+<Base lang={lang} title={t(lang, 'searchTitle')} description={t(lang, 'searchTitle')} alternates={alternates}>
+  <div class="wrap" style="padding-block:28px 64px;max-width:900px">
+    <h1>{t(lang, 'searchTitle')}</h1>
+    <div id="search" data-base={withBase('/pagefind/')} data-dev={t(lang, 'searchDev')}></div>
+  </div>
+</Base>
+<script>
+  // Pagefind crea l'indice dopo la build: in sviluppo non c'è ancora.
+  const el = document.getElementById('search')!;
+  const base = el.dataset.base!;
+  const css = document.createElement('link');
+  css.rel = 'stylesheet'; css.href = base + 'pagefind-ui.css';
+  document.head.appendChild(css);
+  const s = document.createElement('script');
+  s.src = base + 'pagefind-ui.js';
+  s.onload = () => {
+    // @ts-ignore
+    new window.PagefindUI({ element: '#search', showSubResults: true, showImages: false });
+    (el.querySelector('input') as HTMLInputElement | null)?.focus();
+  };
+  s.onerror = () => { el.textContent = el.dataset.dev || ''; };
+  document.head.appendChild(s);
+</script>
+<style is:global>
+  #search { --pagefind-ui-primary: var(--copper); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--bg); --pagefind-ui-border: var(--line); --pagefind-ui-tag: var(--soft); --pagefind-ui-font: var(--font-text); }
+</style>

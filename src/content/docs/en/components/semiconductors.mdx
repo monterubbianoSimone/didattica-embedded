@@ -1,0 +1,51 @@
+---
+title: Semiconductors and doping
+description: Why silicon can contain free electrons or "holes", and how n-type and p-type regions are made without charging the material.
+segment: semiconductors-and-doping
+order: 1
+---
+
+Every component in an embedded system, from the smallest transistor to the microcontroller, is made of **doped silicon**. Before talking about diodes and transistors you need to understand one thing: where the moving charges come from, and why the material still stays neutral.
+
+## Pure silicon is a poor conductor
+
+Silicon has **4 outer (valence) electrons**. In a crystal each atom forms 4 bonds with 4 neighbours, and each bond uses a pair of electrons. Every electron has a definite place and none is free to wander.
+
+Breaking an electron out of a bond takes a fair amount of energy, about $1.1\ \text{eV}$ (the *band gap*). At room temperature very few electrons manage it: about $10^{10}$ per cubic centimetre, against roughly $5\cdot10^{22}$ atoms. That is why pure silicon conducts so badly.
+
+## n doping: one extra electron with nowhere to go
+
+If you replace a silicon atom with an **arsenic** atom (or phosphorus), which has **5 outer electrons**, the arsenic uses 4 of them for the bonds with its neighbours. The fifth has no bond to sit in: it is held to the arsenic only by the attraction of its nucleus, which is very weak because the surrounding crystal screens it. About $0.05\ \text{eV}$ is enough to free it, and at room temperature thermal agitation easily provides that.
+
+That electron then roams freely through the crystal, and the arsenic atom it left behind becomes a **fixed positive ion**, locked in the lattice.
+
+<div class="note">
+
+**Doesn't the material become charged?** No. "Free" means *not tied up in a bond*, not "extra charge". For every roaming electron there is a positive ion sitting still somewhere: the total charge stays zero. Think of a full theatre where now and then someone has no seat: they can walk around the hall, but the number of people has not changed.
+
+</div>
+
+Silicon doped this way is called **n-type** (negative, because the mobile carriers are electrons).
+
+## p doping: a bond missing an electron
+
+**Boron** has only **3 outer electrons**. Placed in the lattice it forms 3 complete bonds, but the fourth is missing an electron: that gap is a **hole**.
+
+An electron from a neighbouring bond can jump into the hole with very little energy. It fills the hole there, but leaves one behind where it came from. Then another electron jumps into that new hole, and so on. It is always electrons that move, but the net effect is that **the hole travels the opposite way**, like an air bubble in a bottle of water: the water goes down and the bubble goes up.
+
+The hole behaves like a **positive charge**, because where it sits there is one electron fewer than the protons of the nearby nuclei. The boron atom, having "taken" the extra electron, becomes a **fixed negative ion**. Again the total is zero.
+
+Silicon doped this way is called **p-type** (positive).
+
+## Summary
+
+| Type | Dopant | Mobile carriers | Fixed charges | Total charge |
+|---|---|---|---|---|
+| n | arsenic, phosphorus (5 electrons) | electrons (−) | positive ions (+) | zero |
+| p | boron (3 electrons) | holes (+) | negative ions (−) | zero |
+
+Typical dopant concentrations range from $10^{15}$ to $10^{20}$ atoms per cm³: even "heavy" doping means one foreign atom every thousand or million silicon atoms.
+
+## Why the fixed ions matter
+
+The fixed ions are the key to everything that follows. When an n region touches a p region, the mobile carriers near the boundary cancel each other out and the ions are left "uncovered", creating an electric field. That is what happens in the [pn junction](../pn-junction/), and it is the same mechanism that, controlled by a voltage, makes the MOS capacitor and MOSFET transistors work.

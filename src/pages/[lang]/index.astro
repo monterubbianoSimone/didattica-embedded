@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import BoardArt from '../../components/BoardArt.astro';
+import { LANGS, t, type Lang } from '../../i18n';
+import { sections } from '../../config/sections';
+import { allDocs, docParts, docUrl, homeUrl, sectionDocs, sectionUrl } from '../../lib/routes';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const alternates = Object.fromEntries(LANGS.map((l) => [l, homeUrl(l)])) as Record<Lang, string>;
+const sims = (await allDocs()).filter((d) => d.data.sim && docParts(d).lang === lang);
+const counts = await Promise.all(sections.map((s) => sectionDocs(lang, s.key).then((l) => l.length)));
+---
+<Base lang={lang} title={t(lang, 'siteName')} description={t(lang, 'tagline')} alternates={alternates}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>{t(lang, 'siteName')}</h1>
+        <p class="hero-tag">{t(lang, 'tagline')}</p>
+        <p class="hero-intro">{t(lang, 'homeIntro')}</p>
+      </div>
+      <BoardArt />
+    </div>
+  </section>
+
+  <section class="wrap home-block">
+    <h2>{t(lang, 'sections')}</h2>
+    <ul class="cards">
+      {sections.map((s, i) => (
+        <li><a class="card" href={sectionUrl(lang, s.key)}>
+          <h3>{s.title[lang]}</h3>
+          <p>{s.description[lang]}</p>
+          <span class="meta">{counts[i]} {counts[i] === 1 ? t(lang, 'page') : t(lang, 'pages')} →</span>
+        </a></li>
+      ))}
+    </ul>
+    <p class="soon">{t(lang, 'sectionsSoon')}</p>
+  </section>
+
+  {sims.length > 0 && (
+    <section class="wrap home-block">
+      <h2>{t(lang, 'featured')}</h2>
+      <ul class="cards">
+        {sims.map((d) => (
+          <li><a class="card" href={docUrl(d)}>
+            <h3>{d.data.title}</h3>
+            <p>{d.data.description}</p>
+            <span class="meta">▶ {t(lang, 'open')}</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .hero { background: var(--mask); color: var(--mask-ink); overflow: hidden; }
+  .hero-grid { display: grid; gap: 24px; align-items: center; grid-template-columns: minmax(0, 1fr); padding-block: clamp(28px, 5vw, 64px); }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+  .hero h1 { font-size: clamp(40px, 6vw, 72px); line-height: 1; margin: 0 0 16px; }
+  .hero-tag { font: 500 clamp(20px, 2.2vw, 26px)/1.3 var(--font-display); margin: 0 0 14px; color: var(--gold); max-width: 28ch; }
+  .hero-intro { margin: 0; max-width: 50ch; color: color-mix(in srgb, var(--mask-ink) 85%, transparent); }
+  .home-block { padding-block: 32px 8px; }
+  .home-block h2 { margin-top: 8px; }
+  .soon { color: var(--mut); font-size: 15px; }
+</style>

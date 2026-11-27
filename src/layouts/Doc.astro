@@ -1,0 +1,54 @@
+---
+import Base from './Base.astro';
+import { t, type Lang } from '../i18n';
+import { sectionByKey } from '../config/sections';
+import { docUrl, homeUrl, sectionDocs, sectionUrl, translations, docParts, type Doc as DocEntry } from '../lib/routes';
+
+interface Props { doc: DocEntry }
+const { doc } = Astro.props;
+const { lang, section } = docParts(doc);
+const sec = sectionByKey(section)!;
+const list = await sectionDocs(lang as Lang, section);
+const i = list.findIndex((d) => d.id === doc.id);
+const prev = i > 0 ? list[i - 1] : null;
+const next = i < list.length - 1 ? list[i + 1] : null;
+const alternates = await translations(doc);
+const here = docUrl(doc);
+---
+<Base lang={lang} title={doc.data.title} description={doc.data.description} alternates={alternates} currentSection={section}>
+  <div class="wrap doc-grid">
+    <aside class="side" data-pagefind-ignore>
+      <nav aria-label={t(lang, 'onThisSection')}>
+        <details open>
+          <summary>{sec.title[lang]}</summary>
+          <h2>{sec.title[lang]}</h2>
+          <ol>
+            {list.map((d) => (
+              <li>
+                <a href={docUrl(d)} aria-current={docUrl(d) === here ? 'page' : undefined}>
+                  {d.data.title}{d.data.sim && <span class="tag">▶</span>}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      </nav>
+    </aside>
+    <article class="prose">
+      <div class="crumbs" data-pagefind-ignore>
+        <a href={homeUrl(lang)}>{t(lang, 'home')}</a> / <a href={sectionUrl(lang, section)}>{sec.title[lang]}</a>
+      </div>
+      <h1>{doc.data.title}</h1>
+      <p class="lead">{doc.data.description}</p>
+      <slot />
+      <nav class="pager" data-pagefind-ignore>
+        {prev ? <a href={docUrl(prev)}><small>← {t(lang, 'prev')}</small>{prev.data.title}</a> : <span></span>}
+        {next && <a class="next" href={docUrl(next)}><small>{t(lang, 'next')} →</small>{next.data.title}</a>}
+      </nav>
+    </article>
+  </div>
+</Base>
+<script>
+  // Su schermi stretti la lista delle pagine parte chiusa
+  if (matchMedia('(max-width: 999px)').matches) document.querySelector('.side details')?.removeAttribute('open');
+</script>

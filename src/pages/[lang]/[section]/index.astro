@@ -1,0 +1,35 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { LANGS, t, type Lang } from '../../../i18n';
+import { sections } from '../../../config/sections';
+import { docUrl, homeUrl, sectionDocs, sectionUrl } from '../../../lib/routes';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => sections.map((s) => ({ params: { lang, section: s.slug[lang] }, props: { key: s.key } })));
+}
+const lang = Astro.params.lang as Lang;
+const { key } = Astro.props;
+const sec = sections.find((s) => s.key === key)!;
+const list = await sectionDocs(lang, key);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, sectionUrl(l, key)])) as Record<Lang, string>;
+---
+<Base lang={lang} title={sec.title[lang]} description={sec.description[lang]} alternates={alternates} currentSection={key}>
+  <div class="wrap" style="padding-block:28px 64px">
+    <div class="crumbs"><a href={homeUrl(lang)}>{t(lang, 'home')}</a></div>
+    <h1>{sec.title[lang]}</h1>
+    <p class="lead">{sec.description[lang]}</p>
+    <ol class="cards steps">
+      {list.map((d, i) => (
+        <li><a class="card" href={docUrl(d)}>
+          <span class="num">{i + 1}</span>
+          <h3>{d.data.title}</h3>
+          <p>{d.data.description}</p>
+          {d.data.sim && <span class="meta">▶ {t(lang, 'hasSim')}</span>}
+        </a></li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .steps .num { font: 700 15px var(--font-display); color: var(--copper); }
+</style>

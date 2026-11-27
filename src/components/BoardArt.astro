@@ -1,0 +1,65 @@
+---
+/** Illustrazione della home: un microcontrollore su una scheda, con piste in rame e componenti SMD. */
+const W = 640, H = 420, cx = 330, cy = 210, half = 92, n = 10, pitch = (half * 2 - 28) / (n - 1);
+let seed = 3;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+type Tr = { d: string; vx: number; vy: number };
+const traces: Tr[] = [];
+for (let i = 0; i < n; i++) {
+  const o = -half + 14 + i * pitch, j = (rnd() - 0.5) * 60;
+  // sinistra
+  { const x0 = cx - half - 10, y0 = cy + o, x1 = x0 - 40 - rnd() * 40, y1 = y0 + j; traces.push({ d: `M${x0},${y0}H${x1}L${x1 - Math.abs(j)},${y1}H-10`, vx: x1 - Math.abs(j) - 30, vy: y1 }); }
+  // destra
+  { const x0 = cx + half + 10, y0 = cy + o, x1 = x0 + 40 + rnd() * 40, y1 = y0 - j; traces.push({ d: `M${x0},${y0}H${x1}L${x1 + Math.abs(j)},${y1}H${W + 10}`, vx: x1 + Math.abs(j) + 30, vy: y1 }); }
+  // sopra
+  { const x0 = cx + o, y0 = cy - half - 10, y1 = y0 - 26 - rnd() * 30; traces.push({ d: `M${x0},${y0}V${y1}L${x0 + j * 0.6},${y1 - Math.abs(j) * 0.6}V-10`, vx: x0 + j * 0.6, vy: y1 - Math.abs(j) * 0.6 - 20 }); }
+  // sotto
+  { const x0 = cx + o, y0 = cy + half + 10, y1 = y0 + 26 + rnd() * 30; traces.push({ d: `M${x0},${y0}V${y1}L${x0 - j * 0.6},${y1 + Math.abs(j) * 0.6}V${H + 10}`, vx: x0 - j * 0.6, vy: y1 + Math.abs(j) * 0.6 + 20 }); }
+}
+const vias = traces.filter((_, i) => i % 3 === 0);
+const parts = [
+  { x: 96, y: 70, w: 34, h: 16, c: '#d8d3c4' }, { x: 520, y: 96, w: 34, h: 16, c: '#2a2f2c' },
+  { x: 548, y: 318, w: 16, h: 34, c: '#c8a878' }, { x: 74, y: 330, w: 34, h: 16, c: '#2a2f2c' },
+];
+const pins = Array.from({ length: n }, (_, i) => -half + 14 + i * pitch);
+---
+<svg class="board" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Microcontrollore su circuito stampato / Microcontroller on a printed circuit board">
+  <defs>
+    <linearGradient id="bd-chip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3330" /><stop offset="1" stop-color="#141a18" /></linearGradient>
+    <linearGradient id="bd-board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145240" /><stop offset="1" stop-color="#0d3a2d" /></linearGradient>
+  </defs>
+  <rect width={W} height={H} rx="18" fill="url(#bd-board)" />
+  <g fill="none" stroke="#c98a4b" stroke-width="5" stroke-linejoin="round" opacity=".85">
+    {traces.map((t) => <path d={t.d} />)}
+  </g>
+  <path class="pulse" d={traces[1].d} fill="none" stroke="#ffe29a" stroke-width="5" stroke-linecap="round" />
+  <g>
+    {vias.map((v) => <><circle cx={v.vx} cy={v.vy} r="7" fill="#c98a4b" /><circle cx={v.vx} cy={v.vy} r="3" fill="#0d3a2d" /></>)}
+  </g>
+  {parts.map((p) => (
+    <g>
+      <rect x={p.x - 3} y={p.y - 3} width={p.w + 6} height={p.h + 6} rx="3" fill="#c9cdd0" />
+      <rect x={p.x + 5} y={p.y} width={p.w - 10} height={p.h} rx="2" fill={p.c} />
+    </g>
+  ))}
+  <rect x={cx - half + 6} y={cy - half + 10} width={half * 2} height={half * 2} rx="10" fill="#07110d" opacity=".45" />
+  {pins.map((o) => (
+    <>
+      <rect x={cx + o - 4} y={cy - half - 14} width="8" height="16" rx="2" fill="#d7dbde" />
+      <rect x={cx + o - 4} y={cy + half - 2} width="8" height="16" rx="2" fill="#d7dbde" />
+      <rect x={cx - half - 14} y={cy + o - 4} width="16" height="8" rx="2" fill="#d7dbde" />
+      <rect x={cx + half - 2} y={cy + o - 4} width="16" height="8" rx="2" fill="#d7dbde" />
+    </>
+  ))}
+  <rect x={cx - half} y={cy - half} width={half * 2} height={half * 2} rx="10" fill="url(#bd-chip)" />
+  <rect x={cx - half + 2} y={cy - half + 2} width={half * 2 - 4} height="3" rx="1.5" fill="#ffffff" opacity=".12" />
+  <circle cx={cx - half + 22} cy={cy - half + 22} r="7" fill="#0b100e" stroke="#3b4541" />
+  <text x={cx} y={cy - 4} text-anchor="middle" fill="#e9f3ee" font-family="var(--font-display)" font-weight="700" font-size="30" letter-spacing="1">DE-32</text>
+  <text x={cx} y={cy + 24} text-anchor="middle" fill="#9fb3aa" font-family="var(--font-text)" font-size="14">MCU · 2026</text>
+</svg>
+<style>
+  .board { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35)); }
+  .pulse { stroke-dasharray: 26 1400; animation: run 3.2s linear infinite; }
+  @keyframes run { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -1400; } }
+  @media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } }
+</style>

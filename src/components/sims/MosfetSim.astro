@@ -1,0 +1,87 @@
+---
+/**
+ * Simulatore interattivo NMOS/PMOS.
+ * Uso in MDX:  <MosfetSim type="n" lang="it" />
+ */
+import type { Lang } from '../../i18n';
+import { mosfetStrings } from '../../sims/mosfet/strings';
+import '../../styles/sim.css';
+
+interface Props { type: 'n' | 'p'; lang: Lang }
+const { type, lang } = Astro.props;
+const S = mosfetStrings(lang, type === 'p');
+const id = `sim-mos${type}`;
+const pre = ['off', 'lin', 'sat', 'swap'];
+---
+<div class:list={['sim', { pm: type === 'p' }]} id={id} data-sim="mosfet" data-type={type} data-lang={lang} data-pagefind-ignore>
+  <div class="sim-main">
+    <section>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-r="t-3d" aria-selected="true">{S.tabs[0]}</button>
+        <button role="tab" data-r="t-v" aria-selected="false">{S.tabs[1]}</button>
+        <button role="tab" data-r="t-h" aria-selected="false">{S.tabs[2]}</button>
+        <span class="sp"></span>
+        <button class="btn" data-r="fe">{S.fieldBtn(true)}</button>
+        <button class="btn" data-r="cut" title={S.cutTitle}>{S.cutBtn(true)}</button>
+        <button class="btn" data-r="rv">{S.center}</button>
+      </div>
+      <div class="stage" data-r="stage">
+        <canvas data-r="cv"></canvas>
+        <svg data-r="sv" style="display:none"></svg>
+        <div class="badge" data-r="badge"></div>
+      </div>
+      <p class="cap" data-r="cap"></p>
+      <div class="legend">
+        {S.legend.map((a) => (
+          <span><i class={a[2] ? 'dot' : ''} style={`background:${a[0]}${a[3] ? ';border:1.5px solid ' + a[3] : ''}`}></i>{a[1]}</span>
+        ))}
+      </div>
+    </section>
+    <aside class="panel">
+      <div>
+        <div class="sub" set:html={S.bigLabel} />
+        <div class="big" data-r="bigI"></div>
+      </div>
+      <div class="kv" data-r="kv"></div>
+      <div data-r="vsl"></div>
+      <div>
+        <div class="sub">{S.presetsTitle}</div>
+        <div class="row">{pre.map((p, i) => <button class="btn" data-pre={p}>{S.presets[i]}</button>)}</div>
+      </div>
+      <div>
+        <div class="sub" set:html={S.switchCap} />
+        <div class="row">
+          <button class="btn pri" data-r="s1">{S.pass1}</button>
+          <button class="btn pri" data-r="s0">{S.pass0}</button>
+          <button class="btn" data-r="sx">{S.stop}</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="expl">
+    <div><h3 data-r="eh"></h3><div data-r="et"></div></div>
+    <div>
+      <div class="formula" data-r="ff"></div>
+      <div class="formula"><div class="sub">{S.modelTitle}</div><code data-r="ef"></code></div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div><h3 set:html={S.ivTitle} /><div class="fig"><svg data-r="iv"></svg></div><p class="cap">{S.ivCap}</p></div>
+    <div><h3>{S.trTitle}</h3><div class="fig"><svg data-r="tr"></svg></div><p class="cap" data-r="trc" set:html={S.trIdle} /></div>
+  </div>
+
+  <div>
+    <h3>{S.paramsTitle}</h3>
+    <div class="params" data-r="psl"></div>
+    <div class="derived" data-r="der"></div>
+    <div class="row" style="margin-top:16px;max-width:360px"><button class="btn" data-r="rst">{S.reset}</button></div>
+    <p class="cap">{S.footNote}</p>
+  </div>
+</div>
+
+<script>
+  import { initMosfet } from '../../sims/mosfet/mosfet';
+  document.querySelectorAll<HTMLElement>('[data-sim="mosfet"]').forEach((el) => initMosfet(el));
+</script>

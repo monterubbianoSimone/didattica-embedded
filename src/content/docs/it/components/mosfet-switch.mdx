@@ -1,0 +1,40 @@
+---
+title: Il MOSFET come interruttore
+description: Perché un NMOS passa bene lo 0 e male l'1, perché per il PMOS è il contrario, e come la transmission gate e le porte CMOS risolvono il problema.
+segment: mosfet-interruttore
+order: 6
+---
+
+Nei circuiti digitali un transistor MOS si usa quasi sempre come **interruttore**: il gate decide se il "tubo" tra source e drain è aperto o chiuso. Un interruttore ideale però dovrebbe lasciar passare qualsiasi tensione, e un singolo MOSFET non ci riesce.
+
+## L'NMOS: 0 pulito, 1 degradato
+
+Mettiamo il gate a $V_{DD}$ (interruttore chiuso), un lato in ingresso e l'altro in uscita, collegata a un condensatore da caricare o scaricare (il carico $C_L$). L'NMOS conduce solo finché $V_{GS} > V_T$, e il source è il terminale **più basso**.
+
+**Passare uno 0.** L'ingresso è a 0 V, quindi è lui il source, fermo a 0 V. $V_{GS} = V_{DD}$ resta grande per tutto il tempo e l'uscita scende fino a **0 V esatti**.
+
+**Passare un 1.** L'ingresso è a $V_{DD}$ e l'uscita parte da 0: ora il terminale più basso è l'uscita, quindi è lei il source. Mentre si carica, il source sale e
+
+$$
+V_{GS} = V_{DD} - V_{out}
+$$
+
+si riduce. Quando $V_{out}$ arriva a $V_{DD} - V_T$, $V_{GS}$ è uguale alla soglia e il transistor si spegne da solo. L'uscita si ferma lì: **un 1 degradato**. In pratica va anche peggio, perché il source sopra il substrato alza la soglia (effetto body): con i valori tipici l'uscita si ferma intorno a $V_{DD} - 1{,}3\ \text{V}$ invece di $V_{DD} - 0{,}7\ \text{V}$.
+
+Passando uno 0 il source sta fermo a massa e il transistor resta acceso con forza; passando un 1 è l'uscita stessa a fare da source, e salendo spegne il transistor prima di arrivare in cima.
+
+## Il PMOS: l'opposto
+
+Il PMOS conduce quando il gate è sotto il source di almeno $\lvert V_T\rvert$, e il source è il terminale **più alto**. Con il gate a 0 V passa l'1 in modo pulito (il source è l'ingresso, fermo a $V_{DD}$) ma lo 0 si ferma a circa $\lvert V_T\rvert$.
+
+Puoi vedere entrambi i casi nei simulatori, con i pulsanti «Passa un 1» e «Passa uno 0» e il grafico del transitorio:
+- [NMOS](../nmos/)
+- [PMOS](../pmos/)
+
+## La transmission gate
+
+Mettendo un NMOS e un PMOS **in parallelo**, con gate comandati da segnali opposti, ottieni una **transmission gate**: quando passa un 1 conduce bene il PMOS, quando passa uno 0 conduce bene l'NMOS. Ognuno copre il difetto dell'altro, e i livelli logici passano interi.
+
+## Perché nelle porte CMOS gli NMOS stanno in basso
+
+Per lo stesso motivo, in una porta CMOS (per esempio l'inverter) gli NMOS sono sempre collegati verso **massa**: devono tirare l'uscita a 0, cosa che fanno benissimo. I PMOS sono collegati verso **$V_{DD}$**: devono tirare l'uscita a 1, e anche quello lo fanno benissimo. Così ogni transistor lavora sempre con il source fermo, a massa o all'alimentazione, e i livelli logici in uscita sono pieni.
