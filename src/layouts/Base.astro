@@ -26,6 +26,7 @@ const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <link rel="sitemap" type="application/xml" href={withBase('/sitemap.xml')} />
     <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
     {LANGS.map((l) => <link rel="alternate" hreflang={l} href={abs(alternates[l])} />)}
     <meta property="og:title" content={fullTitle} />

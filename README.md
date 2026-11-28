@@ -1,5 +1,7 @@
 # Didattica Embedded
 
+**[Apri il sito in italiano](https://monterubbianosimone.github.io/didattica-embedded/it/)** · [English version](https://monterubbianosimone.github.io/didattica-embedded/en/)
+
 Sito didattico sui sistemi embedded, in italiano e inglese, con simulazioni interattive.
 È un sito **statico**: tutto (calcoli, grafica 3D, ricerca) gira nel browser di chi lo visita, il server spedisce solo i file.
 
