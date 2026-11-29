@@ -1,0 +1,122 @@
+---
+title: Tempo di setup e di hold
+description: Perché un flip-flop vuole il dato fermo prima e dopo il fronte del clock, cosa succede dentro quando non lo è, la metastabilità, i sincronizzatori e i limiti di velocità di un circuito, con simulazioni 3D.
+segment: setup-e-hold
+order: 7
+sim: true
+---
+import TimingSim from '../../../../components/sims/TimingSim.astro';
+import TimingPathSim from '../../../../components/sims/TimingPathSim.astro';
+
+Un **flip-flop D** è la cella di memoria dei circuiti digitali sincroni: a ogni **fronte di salita** del clock guarda l'ingresso D, lo memorizza e lo presenta sull'uscita Q, dove resta fino al fronte successivo. Registri, contatori, macchine a stati, le periferiche di un microcontrollore e la CPU stessa sono fatti di flip-flop.
+
+Sul datasheet di qualunque flip-flop trovi tre tempi:
+
+- **tempo di setup** $t_{su}$: per quanto tempo D deve essere già fermo **prima** del fronte;
+- **tempo di hold** $t_h$: per quanto tempo D deve restare fermo **dopo** il fronte;
+- **ritardo clock → uscita** $t_{CQ}$: quanto ci mette Q a cambiare dopo il fronte.
+
+Insieme, setup e hold formano una **finestra** intorno al fronte in cui D non deve cambiare. Il fronte ideale sarebbe un istante senza durata, ma il flip-flop è fatto di transistor, e i transistor hanno bisogno di tempo per caricare e scaricare le capacità. Per capire da dove viene la finestra bisogna guardare dentro.
+
+## Guardalo dentro
+
+Il simulatore mostra un flip-flop vero, fatto di porte di trasmissione e invertitori, al rallentatore intorno al fronte del clock. Prova le situazioni tipiche: con **Molto in anticipo** il nodo interno arriva al livello giusto con calma; con **Proprio al centro** il latch resta in bilico. Nella vista **Metastabilità** la tensione del nodo diventa una pallina su un paesaggio di energia; nelle **Forme d'onda** puoi trascinare l'istante in cui cambia D.
+
+<TimingSim lang="it" />
+
+Il modello è semplificato (un nodo RC, un latch che amplifica in modo esponenziale, ritardi fissi), ma riproduce il comportamento dei flip-flop veri: la curva del ritardo che esplode vicino al fronte, i tempi di hold che possono essere negativi, la metastabilità.
+
+## Com'è fatto un flip-flop
+
+Il flip-flop D più usato nei circuiti CMOS è il **master–slave**: due **latch** uno dopo l'altro, comandati da fasi opposte del clock.
+
+- Il **master** è trasparente quando il clock è basso: la sua **porta d'ingresso**, una [transmission gate](../mosfet-interruttore/), conduce e il nodo interno X segue D.
+- Quando il clock sale, la porta d'ingresso del master si chiude e si accende una seconda porta che chiude un **anello di due invertitori**: il valore di X resta intrappolato lì, perché ogni invertitore rinforza l'altro.
+- Nello stesso momento lo **slave** diventa trasparente e porta il valore del master sull'uscita Q.
+- Quando il clock torna basso lo slave si blocca, tiene Q fermo, e il master torna a guardare D.
+
+Il risultato è che Q cambia solo in corrispondenza del fronte di salita. Il punto delicato è l'istante in cui la porta d'ingresso del master si chiude: è lì che nascono setup e hold.
+
+## Perché serve il tempo di setup
+
+Il nodo X non è un'astrazione: è un pezzo di metallo collegato ai gate degli invertitori, quindi ha una **capacità**. La porta d'ingresso che lo collega a D è un transistor acceso, quindi ha una **resistenza**. Quando D cambia, X non salta al nuovo valore ma si carica (o si scarica) come un circuito RC:
+
+$$
+V_X(t) = V_{nuovo} + (V_{vecchio} - V_{nuovo})\,e^{-t/\tau_{in}}, \qquad \tau_{in} = R_{porta}\,C_X
+$$
+
+In più il dato arriva alla porta con un piccolo ritardo, perché prima attraversa un invertitore d'ingresso ($t_{D,int}$ nel simulatore).
+
+Se D cambia poco prima del fronte, quando la porta si chiude X è ancora a metà strada. L'anello di invertitori parte da quel valore intermedio e deve decidere da che parte cadere. Se X è appena oltre la metà verso il valore nuovo, il latch alla fine lo cattura, ma ci mette di più. Se X non ha nemmeno superato la metà, il latch cattura il valore **vecchio**: il dato nuovo è andato perso.
+
+Il **tempo di setup** è quanto prima del fronte deve cambiare D perché X arrivi abbastanza vicino al nuovo valore. Per convenzione si sceglie il punto in cui il ritardo $t_{CQ}$ cresce del 10% rispetto al valore nominale.
+
+## Perché serve il tempo di hold
+
+Il clock che arriva al piedino del flip-flop non chiude la porta istantaneamente: dentro passa per uno o due invertitori che generano le due fasi del clock, e questo richiede un ritardo $t_{CK,int}$. Per quel tempo, **dopo** il fronte, la porta d'ingresso del master è ancora aperta e guarda D.
+
+Se D cambia in quell'intervallo, il nuovo valore riesce a entrare e sposta X. Se lo sposta oltre la metà, il flip-flop cattura il dato **nuovo** invece di quello presente al fronte: è un errore, perché nel circuito quel dato nuovo doveva essere catturato al fronte **successivo**. Il **tempo di hold** è quanto a lungo dopo il fronte D deve restare fermo per evitarlo.
+
+Setup e hold dipendono quindi da una gara tra due ritardi interni, quello del dato e quello del clock:
+
+- un percorso interno del **dato** più lento allunga il setup e accorcia l'hold;
+- un percorso interno del **clock** più lento accorcia il setup e allunga l'hold.
+
+Se il clock interno è più veloce del dato interno, l'hold diventa **negativo**: D può cambiare persino un po' *prima* del fronte senza disturbare. Molti flip-flop moderni sono progettati così apposta, perché un hold negativo o nullo rende i circuiti molto più facili da far funzionare. Prova nel simulatore a cambiare $t_{D,int}$ e $t_{CK,int}$.
+
+## Se la finestra non viene rispettata: la metastabilità
+
+Il caso peggiore è quando D cambia nell'istante esatto in cui X, alla chiusura della porta, vale proprio metà di $V_{DD}$. L'anello di invertitori ha due stati stabili (0 e 1) e un punto di equilibrio **instabile** in mezzo, come una pallina in cima a una cresta tra due valli. La retroazione amplifica lo scarto $\delta$ dalla metà in modo esponenziale:
+
+$$
+\delta(t) = \delta_0\,e^{t/\tau} \qquad\Rightarrow\qquad t_{res} = \tau\,\ln\frac{V_{DD}/2}{|\delta_0|}
+$$
+
+dove $\tau$ è la **costante di rigenerazione** del latch, legata alla velocità degli invertitori. Più $\delta_0$ è piccolo, più tempo ci vuole per decidere, e non c'è un limite superiore: se D cambia abbastanza vicino al punto peggiore il latch può restare indeciso per un tempo lunghissimo. Nel frattempo l'uscita sta a una tensione intermedia, che porte diverse possono leggere come 0 o come 1. Questo stato si chiama **metastabilità**.
+
+La metastabilità **non si può eliminare**: ogni circuito che campiona un segnale che può cambiare in qualsiasi momento prima o poi la incontrerà. Si può solo rendere estremamente improbabile che duri abbastanza da causare un errore.
+
+## I sincronizzatori
+
+Nei sistemi embedded i segnali **asincroni** sono dappertutto: un pulsante, un segnale da un altro chip, un dato che arriva da un dominio con un clock diverso. Non hanno nessun rapporto con il clock del circuito, quindi prima o poi cambieranno dentro la finestra.
+
+La soluzione standard è il **sincronizzatore a due flip-flop**: il segnale asincrono entra in un primo flip-flop, che può diventare metastabile, e l'uscita di questo va in un secondo flip-flop che la campiona un periodo dopo. Il primo ha così un periodo intero per decidere. La probabilità di guasto si misura con il **tempo medio tra due guasti** (MTBF):
+
+$$
+\text{MTBF} = \frac{e^{\,t_r/\tau}}{T_0 \cdot f_{clk} \cdot f_{dati}}
+$$
+
+dove $t_r$ è il tempo concesso per decidere, $f_{clk}$ la frequenza del clock, $f_{dati}$ quante volte al secondo cambia l'ingresso e $T_0$ una costante del flip-flop legata alla larghezza della finestra. Il tempo concesso compare all'**esponente**: ogni periodo in più moltiplica l'MTBF per un fattore enorme. Nel grafico del simulatore si passa da guasti ogni frazione di secondo con un flip-flop solo a tempi più lunghi dell'età dell'universo con due o tre.
+
+Per questo i microcontrollori hanno sincronizzatori già dentro le porte di ingresso (GPIO): leggere un piedino costa uno o due cicli di clock di ritardo, ma il valore letto è sempre un 0 o un 1 pulito.
+
+## Setup e hold in un circuito
+
+In un circuito sincrono vero i flip-flop sono collegati tra loro attraverso della **logica combinatoria** (porte, sommatori, multiplexer). Al fronte del clock il primo flip-flop lancia un nuovo dato, il dato attraversa la logica e il secondo flip-flop lo deve catturare al fronte successivo. Da qui nascono due controlli diversi.
+
+**Controllo di setup.** Il dato più lento, quello che passa per il percorso più lungo, deve arrivare ed essere fermo prima del fronte successivo meno il setup:
+
+$$
+t_{CQ} + t_{logica,max} + t_{su} \le T + t_{skew}
+\qquad\Rightarrow\qquad
+f_{max} = \frac{1}{t_{CQ} + t_{logica,max} + t_{su} - t_{skew}}
+$$
+
+È questo che fissa la **frequenza massima** di un circuito: più logica c'è tra due registri, più il clock deve essere lento.
+
+**Controllo di hold.** Il dato più veloce, quello che passa per il percorso più corto, non deve arrivare prima che sia finito l'hold dello **stesso** fronte che lo ha lanciato:
+
+$$
+t_{CQ} + t_{logica,min} \ge t_h + t_{skew}
+$$
+
+In questa disuguaglianza il periodo $T$ non compare. Un errore di hold quindi **non si risolve rallentando il clock**: si risolve solo aggiungendo ritardo al percorso corto, ed è questo che fanno gli strumenti di sintesi quando inseriscono buffer apparentemente inutili. Lo **skew**, il ritardo del clock tra un flip-flop e l'altro, aiuta il setup e peggiora l'hold.
+
+<TimingPathSim lang="it" />
+
+## Dove li incontri
+
+- **Datasheet della logica.** Ogni flip-flop, registro o memoria riporta $t_{su}$, $t_h$ e $t_{CQ}$, spesso in funzione della tensione di alimentazione e della temperatura. Nella logica discreta sono dell'ordine dei nanosecondi, dentro un processore moderno di decine di picosecondi.
+- **SPI.** Chi trasmette cambia il dato su un fronte del clock e chi riceve lo campiona sul fronte opposto: in mezzo c'è mezzo periodo, che serve proprio a garantire setup e hold. Le quattro *modalità* SPI (CPOL, CPHA) stabiliscono quali fronti usare.
+- **I²C.** La specifica definisce i tempi $t_{SU;DAT}$ e $t_{HD;DAT}$ della linea dati rispetto al clock SCL: nel modo standard il setup minimo è 250 ns.
+- **FPGA.** Dopo la sintesi lo strumento di *analisi temporale statica* calcola per ogni percorso i margini di setup e di hold (*slack*). Un margine negativo vuol dire che il progetto non funzionerà alla frequenza richiesta.

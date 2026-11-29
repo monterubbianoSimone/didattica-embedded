@@ -1,0 +1,122 @@
+---
+title: Setup and hold time
+description: Why a flip-flop wants its data stable before and after the clock edge, what happens inside when it is not, metastability, synchronisers and the speed limits of a circuit, with 3D simulations.
+segment: setup-and-hold
+order: 7
+sim: true
+---
+import TimingSim from '../../../../components/sims/TimingSim.astro';
+import TimingPathSim from '../../../../components/sims/TimingPathSim.astro';
+
+A **D flip-flop** is the memory cell of synchronous digital circuits: at every **rising edge** of the clock it looks at input D, stores it and presents it on output Q, where it stays until the next edge. Registers, counters, state machines, a microcontroller's peripherals and the CPU itself are made of flip-flops.
+
+Every flip-flop datasheet lists three times:
+
+- **setup time** $t_{su}$: how long D must already be stable **before** the edge;
+- **hold time** $t_h$: how long D must stay stable **after** the edge;
+- **clock-to-output delay** $t_{CQ}$: how long Q takes to change after the edge.
+
+Together, setup and hold form a **window** around the edge in which D must not change. An ideal edge would be an instant with no duration, but the flip-flop is made of transistors, and transistors need time to charge and discharge capacitances. To see where the window comes from you have to look inside.
+
+## Look inside
+
+The simulator shows a real flip-flop, made of transmission gates and inverters, in slow motion around the clock edge. Try the typical situations: with **Well ahead** the internal node calmly reaches the right level; with **Dead centre** the latch stays balanced on the edge. In the **Metastability** view the node voltage becomes a ball on an energy landscape; in **Waveforms** you can drag the instant at which D changes.
+
+<TimingSim lang="en" />
+
+The model is simplified (one RC node, a latch that amplifies exponentially, fixed delays), but it reproduces how real flip-flops behave: the delay curve blowing up near the edge, hold times that can be negative, metastability.
+
+## How a flip-flop is built
+
+The most common D flip-flop in CMOS circuits is the **master–slave** type: two **latches** one after the other, driven by opposite phases of the clock.
+
+- The **master** is transparent while the clock is low: its **input gate**, a [transmission gate](../mosfet-as-a-switch/), conducts and the internal node X follows D.
+- When the clock rises, the master input gate closes and a second gate switches on, closing a **loop of two inverters**: the value of X is trapped there, because each inverter reinforces the other.
+- At the same moment the **slave** becomes transparent and brings the master's value to output Q.
+- When the clock goes low again the slave locks, holds Q, and the master goes back to watching D.
+
+The result is that Q changes only at the rising edge. The delicate point is the instant the master input gate closes: that is where setup and hold come from.
+
+## Why setup time is needed
+
+Node X is not an abstraction: it is a piece of metal connected to the inverter gates, so it has a **capacitance**. The input gate connecting it to D is a transistor that is on, so it has a **resistance**. When D changes, X does not jump to the new value but charges (or discharges) like an RC circuit:
+
+$$
+V_X(t) = V_{new} + (V_{old} - V_{new})\,e^{-t/\tau_{in}}, \qquad \tau_{in} = R_{gate}\,C_X
+$$
+
+On top of that the data reaches the gate with a small delay, because it first goes through an input inverter ($t_{D,int}$ in the simulator).
+
+If D changes shortly before the edge, X is still halfway when the gate closes. The inverter loop starts from that intermediate value and has to decide which way to fall. If X is just past the middle towards the new value, the latch captures it in the end, but takes longer. If X has not even crossed the middle, the latch captures the **old** value: the new data is lost.
+
+The **setup time** is how long before the edge D must change so that X gets close enough to the new value. By convention it is the point where the delay $t_{CQ}$ grows by 10% over its nominal value.
+
+## Why hold time is needed
+
+The clock arriving at the flip-flop pin does not close the gate instantly: inside, it goes through one or two inverters that generate the two clock phases, and that takes a delay $t_{CK,int}$. For that time, **after** the edge, the master input gate is still open and watching D.
+
+If D changes in that interval, the new value gets in and moves X. If it moves it past the middle, the flip-flop captures the **new** data instead of the one present at the edge: that is an error, because in the circuit the new data was meant to be captured at the **next** edge. The **hold time** is how long after the edge D must stay stable to prevent it.
+
+Setup and hold therefore depend on a race between two internal delays, the data's and the clock's:
+
+- a slower internal **data** path lengthens setup and shortens hold;
+- a slower internal **clock** path shortens setup and lengthens hold.
+
+If the internal clock is faster than the internal data, hold becomes **negative**: D may change even slightly *before* the edge without disturbing anything. Many modern flip-flops are designed that way on purpose, because a zero or negative hold makes circuits much easier to get working. Try changing $t_{D,int}$ and $t_{CK,int}$ in the simulator.
+
+## When the window is violated: metastability
+
+The worst case is when D changes at exactly the instant that makes X sit at precisely half of $V_{DD}$ when the gate closes. The inverter loop has two stable states (0 and 1) and an **unstable** equilibrium in between, like a ball on top of a ridge between two valleys. The feedback amplifies the offset $\delta$ from the middle exponentially:
+
+$$
+\delta(t) = \delta_0\,e^{t/\tau} \qquad\Rightarrow\qquad t_{res} = \tau\,\ln\frac{V_{DD}/2}{|\delta_0|}
+$$
+
+where $\tau$ is the latch **regeneration time constant**, set by how fast the inverters are. The smaller $\delta_0$, the longer it takes to decide, and there is no upper bound: if D changes close enough to the worst point the latch can stay undecided for a very long time. Meanwhile the output sits at an intermediate voltage, which different gates may read as 0 or as 1. This state is called **metastability**.
+
+Metastability **cannot be eliminated**: any circuit that samples a signal that can change at any moment will meet it sooner or later. You can only make it extremely unlikely to last long enough to cause an error.
+
+## Synchronisers
+
+In embedded systems **asynchronous** signals are everywhere: a push button, a signal from another chip, data coming from a domain with a different clock. They have no relationship with the circuit's clock, so sooner or later they will change inside the window.
+
+The standard solution is the **two-flip-flop synchroniser**: the asynchronous signal enters a first flip-flop, which may go metastable, and its output goes into a second flip-flop that samples it one period later. The first one thus gets a whole period to decide. The failure probability is measured by the **mean time between failures** (MTBF):
+
+$$
+\text{MTBF} = \frac{e^{\,t_r/\tau}}{T_0 \cdot f_{clk} \cdot f_{data}}
+$$
+
+where $t_r$ is the time allowed to decide, $f_{clk}$ the clock frequency, $f_{data}$ how many times per second the input changes and $T_0$ a flip-flop constant related to the window width. The allowed time sits in the **exponent**: every extra period multiplies the MTBF by a huge factor. In the simulator's chart you go from failures every fraction of a second with a single flip-flop to times longer than the age of the universe with two or three.
+
+That is why microcontrollers have synchronisers built into their input ports (GPIO): reading a pin costs one or two clock cycles of delay, but the value read is always a clean 0 or 1.
+
+## Setup and hold in a circuit
+
+In a real synchronous circuit flip-flops are connected through **combinational logic** (gates, adders, multiplexers). At the clock edge the first flip-flop launches new data, the data travels through the logic and the second flip-flop must capture it at the next edge. Two different checks follow.
+
+**Setup check.** The slowest data, the one taking the longest path, must arrive and be stable before the next edge minus setup:
+
+$$
+t_{CQ} + t_{logic,max} + t_{su} \le T + t_{skew}
+\qquad\Rightarrow\qquad
+f_{max} = \frac{1}{t_{CQ} + t_{logic,max} + t_{su} - t_{skew}}
+$$
+
+This is what sets a circuit's **maximum frequency**: the more logic between two registers, the slower the clock must be.
+
+**Hold check.** The fastest data, the one taking the shortest path, must not arrive before the hold of the **same** edge that launched it is over:
+
+$$
+t_{CQ} + t_{logic,min} \ge t_h + t_{skew}
+$$
+
+The period $T$ does not appear in this inequality. A hold error therefore **cannot be fixed by slowing the clock down**: it can only be fixed by adding delay to the short path, which is what synthesis tools do when they insert seemingly useless buffers. **Skew**, the clock delay between one flip-flop and the other, helps setup and hurts hold.
+
+<TimingPathSim lang="en" />
+
+## Where you meet them
+
+- **Logic datasheets.** Every flip-flop, register or memory lists $t_{su}$, $t_h$ and $t_{CQ}$, often versus supply voltage and temperature. In discrete logic they are in the nanosecond range, inside a modern processor tens of picoseconds.
+- **SPI.** The transmitter changes the data on one clock edge and the receiver samples it on the opposite edge: half a period lies in between, precisely to guarantee setup and hold. The four SPI *modes* (CPOL, CPHA) decide which edges are used.
+- **I²C.** The specification defines the times $t_{SU;DAT}$ and $t_{HD;DAT}$ of the data line relative to the SCL clock: in standard mode the minimum setup is 250 ns.
+- **FPGAs.** After synthesis the *static timing analysis* tool computes the setup and hold margins (*slack*) of every path. A negative slack means the design will not work at the requested frequency.

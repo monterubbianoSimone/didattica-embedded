@@ -1,0 +1,86 @@
+---
+/**
+ * Simulatore: dentro un flip-flop D, setup, hold, metastabilità e sincronizzatori.
+ * Uso in MDX:  <TimingSim lang="it" />
+ */
+import type { Lang } from '../../i18n';
+import { timingStrings } from '../../sims/timing/strings';
+import '../../styles/sim.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const S = timingStrings(lang);
+const pre = ['early', 'su', 'in', 'mid', 'after'];
+---
+<div class="sim tsim" id="sim-timing" data-sim="timing" data-lang={lang} data-pagefind-ignore>
+  <div class="sim-main">
+    <section>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-r="t-ff" aria-selected="true">{S.tabs[0]}</button>
+        <button role="tab" data-r="t-well" aria-selected="false">{S.tabs[1]}</button>
+        <button role="tab" data-r="t-wave" aria-selected="false">{S.tabs[2]}</button>
+        <span class="sp"></span>
+        <button class="btn" data-r="rv">{S.center}</button>
+      </div>
+      <div class="stage" data-r="stage">
+        <canvas data-r="cv"></canvas>
+        <svg data-r="sv" style="display:none"></svg>
+        <div class="badge" data-r="badge"></div>
+      </div>
+      <p class="cap" data-r="cap"></p>
+      <div class="legend" data-r="leg">
+        {S.legend.map((a) => <span><i style={`background:${a[0]}`}></i>{a[1]}</span>)}
+      </div>
+    </section>
+    <aside class="panel">
+      <div>
+        <div class="sub" set:html={S.bigLabel} />
+        <div class="big" data-r="big"></div>
+      </div>
+      <div class="kv" data-r="kv"></div>
+      <div data-r="tsl"></div>
+      <div class="seg">{S.dir.map((d, i) => <button class="btn" data-dir={i}>{d}</button>)}</div>
+      <div>
+        <div class="sub">{S.presetsTitle}</div>
+        <div class="row">{pre.map((p, i) => <button class="btn" data-pre={p}>{S.presets[i]}</button>)}</div>
+      </div>
+      <div data-r="nsl"></div>
+      <div class="row"><button class="btn pri" data-r="pl">{S.play(true)}</button></div>
+    </aside>
+  </div>
+
+  <div class="expl">
+    <div><h3 data-r="eh"></h3><div data-r="et"></div></div>
+    <div><div class="formula"><div class="sub">{S.eqTitle}</div><code data-r="ef"></code></div></div>
+  </div>
+
+  <div class="charts">
+    <div>
+      <h3 set:html={S.cqTitle} />
+      <div class="fig"><svg data-r="cq"></svg></div><p class="cap">{S.cqCap}</p>
+    </div>
+    <div>
+      <h3>{S.mtTitle}</h3>
+      <div class="fig"><svg data-r="mt"></svg></div>
+      <div class="legend" data-r="mtl"></div>
+      <div class="frow" data-r="mtv"></div>
+      <div data-r="msl" style="display:flex;flex-direction:column;gap:10px;margin-top:10px"></div>
+      <p class="cap">{S.mtCap}</p>
+    </div>
+  </div>
+
+  <div>
+    <h3>{S.paramsTitle}</h3>
+    <div class="params" data-r="psl"></div>
+    <div class="row" style="margin-top:16px;max-width:360px"><button class="btn" data-r="rst">{S.reset}</button></div>
+  </div>
+</div>
+<style is:global>
+  .sim.tsim, .sim.psim { --l0: #4a6fe3; --lm: #9aa0a8; --l1: #f08a24; }
+  .sim.tsim .stage svg, .sim.psim .stage svg { touch-action: none; }
+  .sim.tsim .stage svg { cursor: ew-resize; }
+</style>
+<script>
+  import { initTiming } from '../../sims/timing/timing';
+  document.querySelectorAll<HTMLElement>('[data-sim="timing"]').forEach((el) => initTiming(el));
+</script>

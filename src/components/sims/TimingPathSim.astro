@@ -1,0 +1,76 @@
+---
+/**
+ * Simulatore: percorso tra due flip-flop, controllo di setup e di hold.
+ * Uso in MDX:  <TimingPathSim lang="it" />
+ */
+import type { Lang } from '../../i18n';
+import { pathStrings } from '../../sims/timing/strings';
+import '../../styles/sim.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const S = pathStrings(lang);
+const pre = ['ok', 'fast', 'hold', 'help'];
+---
+<div class="sim psim" id="sim-timing-path" data-sim="timing-path" data-lang={lang} data-pagefind-ignore>
+  <div class="sim-main">
+    <section>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-r="t-c" aria-selected="true">{S.tabs[0]}</button>
+        <button role="tab" data-r="t-t" aria-selected="false">{S.tabs[1]}</button>
+      </div>
+      <div class="stage" data-r="stage">
+        <svg data-r="sv" viewBox="10 70 990 480" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg data-r="tv" style="display:none"></svg>
+        <div class="badge" data-r="badge"></div>
+      </div>
+      <p class="cap" data-r="cap"></p>
+      <div class="legend">
+        {S.legend.map((a) => <span><i style={`background:${a[0]}`}></i>{a[1]}</span>)}
+      </div>
+    </section>
+    <aside class="panel">
+      <div>
+        <div class="sub" set:html={S.bigLabel} />
+        <div class="big" data-r="big"></div>
+      </div>
+      <div class="kv" data-r="kv"></div>
+      <div data-r="fsl"></div>
+      <div>
+        <div class="sub">{S.presetsTitle}</div>
+        <div class="row">{pre.map((p, i) => <button class="btn" data-pre={p}>{S.presets[i]}</button>)}</div>
+      </div>
+      <div class="row"><button class="btn pri" data-r="pl">{S.play(true)}</button></div>
+    </aside>
+  </div>
+
+  <div class="expl">
+    <div><h3 data-r="eh"></h3><div data-r="et"></div></div>
+    <div><div class="formula"><div class="sub">{S.eqTitle}</div><code data-r="ef"></code></div></div>
+  </div>
+
+  <div class="charts">
+    <div>
+      <h3>{S.slTitle}</h3>
+      <div class="fig"><svg data-r="sl"></svg></div><p class="cap" set:html={S.slCap} />
+    </div>
+    <div>
+      <h3>{S.buTitle}</h3>
+      <div class="fig"><svg data-r="bu"></svg></div><p class="cap" set:html={S.buCap} />
+    </div>
+  </div>
+
+  <div>
+    <h3>{S.paramsTitle}</h3>
+    <div class="params" data-r="psl"></div>
+    <div class="row" style="margin-top:16px;max-width:360px"><button class="btn" data-r="rst">{S.reset}</button></div>
+  </div>
+</div>
+<style is:global>
+  .sim.psim { --l0: #4a6fe3; --lm: #9aa0a8; --l1: #f08a24; }
+  .sim.psim svg[data-r='sv'] text { font-size: 19px; }
+</style>
+<script>
+  import { initTimingPath } from '../../sims/timing/path';
+  document.querySelectorAll<HTMLElement>('[data-sim="timing-path"]').forEach((el) => initTimingPath(el));
+</script>
