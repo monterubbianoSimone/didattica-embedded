@@ -14,6 +14,7 @@ export function makeFormat(lang: Lang) {
   };
   const fmtI = (I: number) => {
     const a = Math.abs(I), s = I < 0 ? '−' : '';
+    if (a > 0 && a < 1e-12) return s + fmt(a * 1e15, 1) + ' fA';
     if (a < 1e-9) return s + fmt(a * 1e12, 1) + ' pA';
     if (a < 1e-6) return s + fmt(a * 1e9, 1) + ' nA';
     if (a < 1e-3) return s + fmt(a * 1e6, 1) + ' µA';

@@ -18,6 +18,12 @@
   --ok: light-dark(#127a4a, #4fd08f);
   --warn: light-dark(#b25b00, #ffb050);
   --off: light-dark(#8a5560, #d99aa6);
+  --host: light-dark(#7d8796, #8f99a8);
+  --don: light-dark(#7a4fe0, #b494ff);
+  --acc2: light-dark(#d9711c, #ffa860);
+  --bondc: light-dark(#a9b0bb, #5b636f);
+  --pdep: light-dark(#fbe0e4, #6f4950);
+  --ndep: light-dark(#dbe5fb, #45537a);
   display: flex; flex-direction: column; gap: 28px;
   margin: 28px 0;
   font-size: 16px;
@@ -80,4 +86,8 @@
 .sim .derived div { background: var(--pan); border-radius: 10px; padding: 10px 12px; }
 .sim .derived b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
 .sim .qrow { font-size: 14px; }
+.sim .seg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.sim .seg .btn { flex: 1 1 auto; padding: 0 10px; font-size: 14px; }
+.sim .seg small { color: inherit; opacity: .75; font-weight: 400; }
+.sim .note2 { font-size: 13px; color: var(--mut); margin: 6px 0 0; }
 @media (max-width: 600px) { .sim .stage { height: 380px; } .sim .tabs button { padding: 0 10px; } }

@@ -1,0 +1,70 @@
+---
+/**
+ * Simulatore del reticolo cristallino: semiconduttore intrinseco, tipo n e tipo p.
+ * Uso in MDX:  <LatticeSim lang="it" type={1} />   (type: 0 intrinseco, 1 tipo n, 2 tipo p)
+ */
+import type { Lang } from '../../i18n';
+import { latticeStrings } from '../../sims/lattice/strings';
+import '../../styles/sim.css';
+
+interface Props { lang: Lang; type?: number }
+const { lang, type } = Astro.props;
+const S = latticeStrings(lang);
+const pre = ['pure', 'n300', 'p300', 'cold', 'hot'];
+---
+<div class="sim" id="sim-lattice" data-sim="lattice" data-lang={lang} data-type={type} data-pagefind-ignore>
+  <div class="sim-main">
+    <section>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-r="t-3d" aria-selected="true">{S.tabs[0]}</button>
+        <button role="tab" data-r="t-2d" aria-selected="false">{S.tabs[1]}</button>
+        <span class="sp"></span>
+        <button class="btn" data-r="pz">{S.pause(false)}</button>
+        <button class="btn" data-r="rv">{S.center}</button>
+      </div>
+      <div class="stage" data-r="stage">
+        <canvas data-r="cv"></canvas>
+        <svg data-r="sv" style="display:none"></svg>
+        <div class="badge" data-r="badge"></div>
+      </div>
+      <p class="cap" data-r="cap"></p>
+      <div class="legend">
+        {S.legend.map((a) => (
+          <span><i class={a[2] ? 'dot' : ''} style={`background:${a[0]}${a[3] ? ';border:1.5px solid ' + a[3] : ''}`}></i>{a[1]}</span>
+        ))}
+      </div>
+      <p class="note2">{S.countNote}</p>
+    </section>
+    <aside class="panel">
+      <div>
+        <div class="sub" data-r="bigL"></div>
+        <div class="big" data-r="big"></div>
+      </div>
+      <div class="kv" data-r="kv"></div>
+      <div><div class="sub">{S.materialTitle}</div><div class="seg" data-r="mat"></div></div>
+      <div><div class="sub">{S.typeTitle}</div><div class="seg" data-r="type"></div></div>
+      <div data-r="dopbox"><div class="sub">{S.dopantTitle}</div><div class="seg" data-r="dop"></div></div>
+      <div data-r="psl"></div>
+      <div>
+        <div class="sub">{S.presetsTitle}</div>
+        <div class="row">{pre.map((p, i) => <button class="btn" data-pre={p}>{S.presets[i]}</button>)}</div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="expl">
+    <div><h3 data-r="eh"></h3><div data-r="et"></div></div>
+    <div><div class="formula"><div class="sub">{S.eqTitle}</div><code data-r="ef"></code></div></div>
+  </div>
+
+  <div class="charts">
+    <div><h3>{S.bandTitle}</h3><div class="fig"><svg data-r="band"></svg></div><p class="cap" set:html={S.bandCap} /></div>
+    <div><h3>{S.ntTitle}</h3><div class="fig"><svg data-r="nt"></svg></div><p class="cap">{S.ntCap}</p></div>
+  </div>
+  <div class="row" style="max-width:360px"><button class="btn" data-r="rst">{S.reset}</button></div>
+</div>
+
+<script>
+  import { initLattice } from '../../sims/lattice/lattice';
+  document.querySelectorAll<HTMLElement>('[data-sim="lattice"]').forEach((el) => initLattice(el));
+</script>

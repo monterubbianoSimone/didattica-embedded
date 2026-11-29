@@ -1,9 +1,11 @@
 ---
-title: Semiconduttori e drogaggio
-description: Perché nel silicio ci sono elettroni liberi o "buchi", e come si ottengono le zone di tipo n e di tipo p senza caricare elettricamente il materiale.
-segment: semiconduttori-e-drogaggio
+title: Zona n e zona p
+description: Perché nel silicio drogato compaiono elettroni liberi o lacune, perché il materiale resta neutro, e cosa cambia con temperatura e drogaggio. Con reticolo 3D interattivo.
+segment: zona-n-e-zona-p
 order: 1
+sim: true
 ---
+import LatticeSim from '../../../../components/sims/LatticeSim.astro';
 
 Tutti i componenti di un sistema embedded, dal transistor più piccolo al microcontrollore, sono fatti di **silicio drogato**. Prima di parlare di diodi e transistor serve capire una cosa sola: da dove vengono le cariche che si muovono, e perché il materiale resta comunque neutro.
 
@@ -37,6 +39,28 @@ Il buco si comporta come una **carica positiva**, perché dove si trova c'è un 
 
 Un silicio drogato così si chiama **di tipo p** (positivo).
 
+## Guardalo succedere
+
+Il simulatore mostra il cristallo atomo per atomo. Scegli il tipo di drogaggio e il drogante, poi muovi la temperatura: vedrai gli elettroni dei donatori staccarsi uno alla volta, le lacune degli accettori spostarsi di legame in legame e, scaldando molto, nascere coppie elettrone-lacuna anche dagli atomi di silicio. Con il campo elettrico applicato gli elettroni derivano verso sinistra e le lacune verso destra.
+
+<LatticeSim lang="it" type={1} />
+
+## Perché conta la temperatura
+
+Liberare l'elettrone di un donatore costa poco (qualche centesimo di eV), ma serve comunque un po' di energia termica. Ne risultano tre regimi, che vedi nel grafico dei portatori in funzione della temperatura:
+
+- **Congelamento** (sotto circa 100 K nel silicio): l'agitazione termica non basta, i droganti restano neutri e il materiale conduce poco.
+- **Estrinseco** (tutta la zona utile, temperatura ambiente compresa): praticamente tutti i droganti sono ionizzati, quindi $n \approx N_D$ (tipo n) oppure $p \approx N_A$ (tipo p). È qui che lavorano i circuiti.
+- **Intrinseco** (alta temperatura): il calore spezza così tanti legami del silicio che le coppie elettrone-lacuna superano i droganti, e il materiale si comporta come se fosse puro.
+
+In ogni regime vale la **legge di azione di massa**: il prodotto delle due concentrazioni è fisso,
+
+$$
+n\,p = n_i^2, \qquad n_i = \sqrt{N_c N_v}\; e^{-E_g/2kT}
+$$
+
+Più elettroni ci sono, meno lacune sopravvivono (si ricombinano), e viceversa. Nel silicio a 300 K $n_i \approx 10^{10}\ \text{cm}^{-3}$: con $N_D = 10^{16}$ restano solo circa $10^4$ lacune per cm³, i *portatori minoritari*.
+
 ## Riassunto
 
 | Tipo | Drogante | Portatori mobili | Cariche fisse | Carica totale |
@@ -48,4 +72,4 @@ Le concentrazioni tipiche di drogante vanno da $10^{15}$ a $10^{20}$ atomi per c
 
 ## Perché contano gli ioni fissi
 
-Gli ioni fissi sono la chiave di tutto quello che viene dopo. Quando metti a contatto una zona n e una zona p, i portatori mobili vicino al confine si annullano a vicenda e gli ioni restano "scoperti", creando un campo elettrico. È quello che succede nella [giunzione pn](../giunzione-pn/), ed è lo stesso meccanismo che, comandato da una tensione, fa funzionare il condensatore MOS e i transistor MOSFET.
+Gli ioni fissi sono la chiave di tutto quello che viene dopo. Quando metti a contatto una zona n e una zona p, i portatori mobili vicino al confine si annullano a vicenda e gli ioni restano "scoperti", creando un campo elettrico. È quello che succede nel [diodo](../diodo/), ed è lo stesso meccanismo che, comandato da una tensione, fa funzionare il condensatore MOS e i transistor MOSFET.

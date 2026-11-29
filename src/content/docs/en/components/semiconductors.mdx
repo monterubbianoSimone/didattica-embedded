@@ -1,9 +1,11 @@
 ---
-title: Semiconductors and doping
-description: Why silicon can contain free electrons or "holes", and how n-type and p-type regions are made without charging the material.
-segment: semiconductors-and-doping
+title: n-type and p-type regions
+description: Why free electrons or holes appear in doped silicon, why the material stays neutral, and what changes with temperature and doping. With an interactive 3D lattice.
+segment: n-and-p-regions
 order: 1
+sim: true
 ---
+import LatticeSim from '../../../../components/sims/LatticeSim.astro';
 
 Every component in an embedded system, from the smallest transistor to the microcontroller, is made of **doped silicon**. Before talking about diodes and transistors you need to understand one thing: where the moving charges come from, and why the material still stays neutral.
 
@@ -37,6 +39,28 @@ The hole behaves like a **positive charge**, because where it sits there is one 
 
 Silicon doped this way is called **p-type** (positive).
 
+## Watch it happen
+
+The simulator shows the crystal atom by atom. Pick the doping type and the dopant, then move the temperature: you will see donor electrons break away one at a time, acceptor holes hop from bond to bond and, when it gets very hot, electron-hole pairs appear from the silicon atoms themselves. With an applied electric field electrons drift to the left and holes to the right.
+
+<LatticeSim lang="en" type={1} />
+
+## Why temperature matters
+
+Freeing a donor's electron costs little (a few hundredths of an eV), but it still takes some thermal energy. This gives three regimes, visible in the carriers-versus-temperature chart:
+
+- **Freeze-out** (below about 100 K in silicon): thermal agitation is not enough, the dopants stay neutral and the material conducts poorly.
+- **Extrinsic** (the whole useful range, room temperature included): practically all dopants are ionised, so $n \approx N_D$ (n-type) or $p \approx N_A$ (p-type). This is where circuits operate.
+- **Intrinsic** (high temperature): heat breaks so many silicon bonds that electron-hole pairs outnumber the dopants, and the material behaves as if it were pure.
+
+In every regime the **mass-action law** holds: the product of the two concentrations is fixed,
+
+$$
+n\,p = n_i^2, \qquad n_i = \sqrt{N_c N_v}\; e^{-E_g/2kT}
+$$
+
+The more electrons there are, the fewer holes survive (they recombine), and vice versa. In silicon at 300 K $n_i \approx 10^{10}\ \text{cm}^{-3}$: with $N_D = 10^{16}$ only about $10^4$ holes per cm³ remain, the *minority carriers*.
+
 ## Summary
 
 | Type | Dopant | Mobile carriers | Fixed charges | Total charge |
@@ -48,4 +72,4 @@ Typical dopant concentrations range from $10^{15}$ to $10^{20}$ atoms per cm³: 
 
 ## Why the fixed ions matter
 
-The fixed ions are the key to everything that follows. When an n region touches a p region, the mobile carriers near the boundary cancel each other out and the ions are left "uncovered", creating an electric field. That is what happens in the [pn junction](../pn-junction/), and it is the same mechanism that, controlled by a voltage, makes the MOS capacitor and MOSFET transistors work.
+The fixed ions are the key to everything that follows. When an n region touches a p region, the mobile carriers near the boundary cancel each other out and the ions are left "uncovered", creating an electric field. That is what happens in the [diode](../diode/), and it is the same mechanism that, controlled by a voltage, makes the MOS capacitor and MOSFET transistors work.

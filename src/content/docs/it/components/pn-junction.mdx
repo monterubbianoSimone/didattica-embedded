@@ -1,51 +1,67 @@
 ---
-title: La giunzione pn e il diodo
-description: Cosa succede quando una zona p tocca una zona n, da dove nasce la regione svuotata e perché il diodo conduce in un verso solo.
-segment: giunzione-pn
+title: Il diodo
+description: Una zona p e una zona n a contatto. Da dove nasce la regione svuotata, perché il diodo conduce in un verso solo, la curva I–V e il breakdown, con simulazione 3D.
+segment: diodo
 order: 2
+sim: true
 ---
+import DiodeSim from '../../../../components/sims/DiodeSim.astro';
 
-Un diodo è semplicemente un pezzo di silicio drogato **p** da una parte e **n** dall'altra. Il terminale sul lato p si chiama **anodo**, quello sul lato n **catodo**. Tutto il comportamento del diodo nasce da quello che succede sul confine tra le due zone.
+Un diodo è un pezzo di silicio drogato **p** da una parte e **n** dall'altra, con un contatto metallico su ciascun lato. Il terminale sul lato p si chiama **anodo**, quello sul lato n **catodo**. Il simbolo del diodo è una freccia che punta dall'anodo al catodo: è il verso in cui lascia passare la corrente.
+
+Tutto il comportamento del diodo nasce da quello che succede sul confine tra le due zone, la **giunzione pn**.
 
 ## Gli atomi non si mescolano, le cariche mobili sì
 
-Gli atomi droganti (boro da una parte, arsenico dall'altra) sono incastrati nel reticolo e restano dove sono. Le **cariche mobili** invece si muovono, ma solo per un tratto, e poi si fermano da sole.
+Gli atomi droganti (boro da una parte, fosforo o arsenico dall'altra) sono incastrati nel reticolo e restano dove sono. Le **cariche mobili** invece si muovono, ma solo per un tratto, e poi si fermano da sole.
 
 1. **Diffusione.** Nella zona n ci sono tantissimi elettroni liberi, nella zona p quasi nessuno. Come una goccia d'inchiostro nell'acqua, gli elettroni tendono a spargersi dove sono meno e passano nella zona p. Allo stesso modo le lacune passano dalla zona p alla n.
 2. **Ricombinazione.** Un elettrone che arriva nella zona p trova subito una lacuna e la riempie: tutti e due spariscono come portatori mobili.
-3. **Restano gli ioni fissi.** Vicino al confine i portatori mobili sono spariti, ma gli ioni sono ancora lì e non sono più compensati: dal lato n resta una striscia di **ioni positivi**, dal lato p una striscia di **ioni negativi**. Questa zona senza portatori mobili è la **regione svuotata** (*depletion region*).
-4. **Il campo elettrico ferma tutto.** Le due strisce di carica creano un campo elettrico, diretto dalla zona n verso la zona p, che respinge gli elettroni e le lacune che vorrebbero ancora attraversare. Più portatori passano, più ioni restano scoperti e più il campo diventa forte, finché diffusione e campo si bilanciano: è l'**equilibrio**.
+3. **Restano gli ioni fissi.** Vicino al confine i portatori mobili sono spariti, ma gli ioni sono ancora lì e non sono più compensati: dal lato n resta una striscia di **ioni positivi**, dal lato p una striscia di **ioni negativi**. Questa zona senza portatori mobili è la **regione svuotata**.
+4. **Il campo elettrico ferma tutto.** Le due strisce di carica creano un campo elettrico, diretto dalla zona n verso la zona p, che respinge i portatori che vorrebbero ancora attraversare. Più portatori passano, più ioni restano scoperti e più il campo diventa forte, finché diffusione e campo si bilanciano: è l'**equilibrio**.
 
-La differenza di potenziale creata da quel campo si chiama **potenziale di built-in**:
+La differenza di potenziale creata da quel campo è il **potenziale di built-in**, un gradino che gli elettroni dovrebbero risalire per passare dalla zona n alla zona p:
 
 $$
 V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2}
 $$
 
-Nel silicio vale tipicamente tra 0,7 e 0,9 V. È un gradino che gli elettroni dovrebbero salire per passare dalla zona n alla zona p.
+Nel silicio vale tipicamente tra 0,6 e 0,9 V.
+
+## Provalo
+
+Parti dall'equilibrio, poi prova la polarizzazione diretta e quella inversa. Nella vista **Bande di energia** vedi il gradino abbassarsi e alzarsi; nei grafici sotto, come cambiano carica, campo e potenziale nella giunzione.
+
+<DiodeSim lang="it" />
 
 ## Polarizzazione diretta e inversa
 
-- **Diretta** (anodo p più alto del catodo n): la tensione esterna si oppone al campo interno, il gradino si abbassa, la regione svuotata si restringe e i portatori riprendono a passare in massa. Il diodo **conduce**, con una corrente che cresce in modo esponenziale con la tensione.
-- **Inversa** (catodo n più alto dell'anodo p): la tensione esterna si somma al campo interno, il gradino si alza, la regione svuotata si **allarga** e non passa quasi niente. Il diodo è **spento**.
+- **Diretta** (anodo più alto del catodo): la tensione esterna si oppone al campo interno, il gradino si abbassa a $V_{bi} - V$, la regione svuotata si restringe e i portatori riprendono a passare in massa. Arrivati dall'altra parte diventano portatori minoritari e si ricombinano; i contatti ne forniscono sempre di nuovi. Il diodo **conduce**.
+- **Inversa** (catodo più alto dell'anodo): la tensione esterna si somma al campo interno, il gradino si alza a $V_{bi} + |V|$, la regione svuotata si **allarga** e i portatori maggioritari non passano più. Resta solo una minuscola corrente dovuta ai pochi portatori minoritari creati dal calore. Il diodo è **spento**.
 
-La corrente del diodo ideale segue l'equazione di Shockley:
+La corrente segue l'equazione di Shockley:
 
 $$
-I = I_S\left(e^{V/(n\,kT/q)} - 1\right)
+I = I_S\left(e^{qV_D/kT} - 1\right)
 $$
 
-dove $I_S$ è una corrente piccolissima (dell'ordine dei femtoampere per i diodi dei circuiti integrati) e $n$ un fattore tra 1 e 2.
+dove $I_S$ è una corrente piccolissima (femtoampere o picoampere) che dipende dall'area, dal drogaggio e soprattutto da $n_i^2$: per questo cresce molto con la temperatura. A temperatura ambiente $kT/q \approx 26\ \text{mV}$, quindi ogni 60 mV in più in diretta la corrente aumenta di circa dieci volte. Nei diodi veri, ad alta corrente, conta anche la **resistenza serie** $R_s$ del silicio e dei contatti: la curva smette di essere esponenziale e diventa quasi una retta.
 
 ## Quanto è larga la regione svuotata
 
-Se un lato è molto più drogato dell'altro (come le zone n+ dei transistor dentro un substrato p), la regione svuotata si estende quasi tutta nel lato meno drogato:
-
 $$
-x_d \approx \sqrt{\frac{2\,\varepsilon_{si}\,(V_{bi} + V_R)}{q\,N_A}}
+W = \sqrt{\frac{2\,\varepsilon_{si}\,(V_{bi} - V_D)}{q}\left(\frac{1}{N_A}+\frac{1}{N_D}\right)}
 $$
 
-dove $V_R$ è la tensione inversa applicata. Più tensione inversa, più la regione si allarga: è proprio quello che si vede nei simulatori dei transistor attorno al drain quando alzi $V_D$.
+Le cariche dei due lati devono bilanciarsi, $N_A\,x_p = N_D\,x_n$: la regione si estende soprattutto nel lato **meno drogato**. Prova nel simulatore a rendere molto diversi $N_A$ e $N_D$.
+
+La regione svuotata si comporta anche come un condensatore, con capacità $C_j = \varepsilon_{si} A / W$: più tensione inversa, regione più larga, capacità più piccola. I *varicap* usati per sintonizzare le radio sfruttano proprio questo.
+
+## Il breakdown
+
+Aumentando la tensione inversa il campo nella regione svuotata cresce, fino a qualche centinaio di kV/cm. A un certo punto i pochi portatori che la attraversano vengono accelerati così tanto che, urtando gli atomi, liberano altri elettroni: è l'**effetto valanga**, e la corrente inversa esplode alla **tensione di breakdown** $V_{BR}$. Nei diodi molto drogati, con regione svuotata sottilissima, il campo strappa direttamente gli elettroni ai legami (**effetto Zener**).
+
+I diodi Zener sono costruiti apposta per lavorare in breakdown senza rompersi: la tensione ai loro capi resta quasi costante qualunque sia la corrente, e si usano come riferimento di tensione.
 
 ## Diodi nascosti dappertutto
 

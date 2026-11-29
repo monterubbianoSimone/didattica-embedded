@@ -1,51 +1,67 @@
 ---
-title: The pn junction and the diode
-description: What happens when a p region touches an n region, where the depletion region comes from and why a diode conducts in one direction only.
-segment: pn-junction
+title: The diode
+description: A p region and an n region in contact. Where the depletion region comes from, why a diode conducts one way only, the I–V curve and breakdown, with a 3D simulation.
+segment: diode
 order: 2
+sim: true
 ---
+import DiodeSim from '../../../../components/sims/DiodeSim.astro';
 
-A diode is simply a piece of silicon doped **p** on one side and **n** on the other. The terminal on the p side is the **anode**, the one on the n side the **cathode**. All of the diode's behaviour comes from what happens at the boundary between the two regions.
+A diode is a piece of silicon doped **p** on one side and **n** on the other, with a metal contact on each side. The terminal on the p side is the **anode**, the one on the n side the **cathode**. The diode symbol is an arrow pointing from anode to cathode: the direction in which it lets current through.
+
+All of the diode's behaviour comes from what happens at the boundary between the two regions, the **pn junction**.
 
 ## The atoms don't mix, the mobile charges do
 
-The dopant atoms (boron on one side, arsenic on the other) are locked in the lattice and stay where they are. The **mobile charges**, however, do move, but only for a short distance, and then they stop by themselves.
+The dopant atoms (boron on one side, phosphorus or arsenic on the other) are locked in the lattice and stay where they are. The **mobile charges**, however, do move, but only for a short distance, and then they stop by themselves.
 
 1. **Diffusion.** The n region is full of free electrons, the p region has almost none. Like a drop of ink in water, electrons tend to spread to where there are fewer of them and cross into the p region. In the same way holes cross from p to n.
 2. **Recombination.** An electron arriving in the p region immediately finds a hole and fills it: both disappear as mobile carriers.
 3. **The fixed ions remain.** Near the boundary the mobile carriers are gone, but the ions are still there and no longer compensated: a strip of **positive ions** remains on the n side, a strip of **negative ions** on the p side. This region without mobile carriers is the **depletion region**.
-4. **The electric field stops everything.** The two strips of charge create an electric field, pointing from the n region to the p region, which pushes back the electrons and holes that would still like to cross. The more carriers cross, the more ions are uncovered and the stronger the field, until diffusion and field balance: this is **equilibrium**.
+4. **The electric field stops everything.** The two strips of charge create an electric field, pointing from the n region to the p region, which pushes back the carriers that would still like to cross. The more carriers cross, the more ions are uncovered and the stronger the field, until diffusion and field balance: this is **equilibrium**.
 
-The potential difference created by that field is called the **built-in potential**:
+The potential difference created by that field is the **built-in potential**, a step that electrons would have to climb to get from the n region to the p region:
 
 $$
 V_{bi} = \frac{kT}{q}\,\ln\frac{N_A N_D}{n_i^2}
 $$
 
-In silicon it is typically between 0.7 and 0.9 V. It is a step that electrons would have to climb to get from the n region to the p region.
+In silicon it is typically between 0.6 and 0.9 V.
+
+## Try it
+
+Start at equilibrium, then try forward and reverse bias. The **Energy bands** view shows the step going down and up; the charts below show how charge, field and potential change across the junction.
+
+<DiodeSim lang="en" />
 
 ## Forward and reverse bias
 
-- **Forward** (p anode higher than n cathode): the external voltage opposes the internal field, the step gets lower, the depletion region narrows and carriers start crossing in large numbers. The diode **conducts**, with a current that grows exponentially with the voltage.
-- **Reverse** (n cathode higher than p anode): the external voltage adds to the internal field, the step gets higher, the depletion region **widens** and almost nothing flows. The diode is **off**.
+- **Forward** (anode above cathode): the external voltage opposes the internal field, the step drops to $V_{bi} - V$, the depletion region narrows and carriers start crossing in large numbers. On the other side they become minority carriers and recombine; the contacts keep supplying new ones. The diode **conducts**.
+- **Reverse** (cathode above anode): the external voltage adds to the internal field, the step rises to $V_{bi} + |V|$, the depletion region **widens** and majority carriers can no longer cross. Only a tiny current remains, from the few minority carriers created by heat. The diode is **off**.
 
-The ideal diode current follows the Shockley equation:
+The current follows the Shockley equation:
 
 $$
-I = I_S\left(e^{V/(n\,kT/q)} - 1\right)
+I = I_S\left(e^{qV_D/kT} - 1\right)
 $$
 
-where $I_S$ is a tiny current (around femtoamperes for diodes in integrated circuits) and $n$ a factor between 1 and 2.
+where $I_S$ is a tiny current (femtoamperes or picoamperes) that depends on the area, the doping and above all on $n_i^2$: that is why it grows strongly with temperature. At room temperature $kT/q \approx 26\ \text{mV}$, so every extra 60 mV of forward voltage multiplies the current by about ten. In real diodes, at high current, the **series resistance** $R_s$ of the silicon and contacts also matters: the curve stops being exponential and becomes almost a straight line.
 
 ## How wide is the depletion region
 
-If one side is much more heavily doped than the other (like the n+ regions of transistors inside a p substrate), the depletion region extends almost entirely into the lightly doped side:
-
 $$
-x_d \approx \sqrt{\frac{2\,\varepsilon_{si}\,(V_{bi} + V_R)}{q\,N_A}}
+W = \sqrt{\frac{2\,\varepsilon_{si}\,(V_{bi} - V_D)}{q}\left(\frac{1}{N_A}+\frac{1}{N_D}\right)}
 $$
 
-where $V_R$ is the applied reverse voltage. More reverse voltage, wider region: that is exactly what you see around the drain in the transistor simulators when you raise $V_D$.
+The charges on the two sides must balance, $N_A\,x_p = N_D\,x_n$: the region extends mostly into the **more lightly doped** side. Try making $N_A$ and $N_D$ very different in the simulator.
+
+The depletion region also behaves like a capacitor, with capacitance $C_j = \varepsilon_{si} A / W$: more reverse voltage, wider region, smaller capacitance. The *varicaps* used to tune radios rely on exactly this.
+
+## Breakdown
+
+As the reverse voltage grows, the field in the depletion region rises, up to a few hundred kV/cm. At some point the few carriers crossing it are accelerated so much that, hitting atoms, they free more electrons: this is the **avalanche effect**, and the reverse current shoots up at the **breakdown voltage** $V_{BR}$. In very heavily doped diodes, with an extremely thin depletion region, the field tears electrons straight out of their bonds (the **Zener effect**).
+
+Zener diodes are built to work in breakdown without being damaged: the voltage across them stays almost constant whatever the current, and they are used as voltage references.
 
 ## Diodes hidden everywhere
 
