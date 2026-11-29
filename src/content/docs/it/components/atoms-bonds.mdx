@@ -1,0 +1,84 @@
+---
+title: Atomi, elettroni e legami
+description: Com'è fatto un atomo, cosa sono gli elettroni di valenza, perché gli atomi si legano e come dai legami del silicio nascono le bande di energia. Con modelli 3D interattivi.
+segment: atomi-e-legami
+order: 0
+sim: true
+---
+import BondsSim from '../../../../components/sims/BondsSim.astro';
+
+Per capire perché nel silicio drogato compaiono elettroni liberi e lacune servono tre idee: com'è fatto un atomo, come gli atomi si legano tra loro e cosa succede quando se ne mettono insieme miliardi in un cristallo. Il simulatore qui sotto ha un modello per ciascuna; la spiegazione segue lo stesso ordine.
+
+<BondsSim lang="it" tab="atom" />
+
+## L'atomo
+
+Un atomo è fatto di un **nucleo** piccolissimo, con **protoni** (carica positiva) e **neutroni** (senza carica), circondato da **elettroni** (carica negativa). Il numero di protoni, il *numero atomico* $Z$, decide che elemento è: 14 protoni vuol dire silicio. In un atomo neutro gli elettroni sono tanti quanti i protoni.
+
+Gli elettroni non stanno dove capita: occupano dei **gusci** (o livelli di energia) a distanze crescenti dal nucleo, e ogni guscio ha un numero massimo di posti: 2 nel primo, 8 nel secondo, 18 nel terzo. Il silicio ha 14 elettroni disposti così:
+
+$$
+\text{Si}:\ 2 + 8 + 4
+$$
+
+Gli elettroni dei gusci interni sono legati fortemente al nucleo e non partecipano a niente. Conta l'ultimo guscio: gli **elettroni di valenza**. Sono loro a formare i legami, a decidere la chimica dell'elemento e, nei semiconduttori, a portare la corrente.
+
+| Elettroni di valenza | Elementi | Ruolo nel silicio |
+|---|---|---|
+| 3 | boro (B), alluminio (Al), gallio (Ga) | droganti di tipo p |
+| 4 | carbonio (C), silicio (Si), germanio (Ge) | formano il cristallo |
+| 5 | azoto (N), fosforo (P), arsenico (As), antimonio (Sb) | droganti di tipo n |
+
+<div class="note">
+
+Il modello a gusci, con gli elettroni che girano su orbite, è una semplificazione. In realtà un elettrone non ha una traiettoria precisa: la meccanica quantistica dice solo dove è *probabile* trovarlo, una specie di nuvola chiamata **orbitale**. Per contare gli elettroni e capire i legami, però, i gusci bastano.
+
+</div>
+
+## Perché gli atomi si legano
+
+Un atomo è particolarmente stabile quando il suo ultimo guscio è completo, con 8 elettroni (2 per l'idrogeno): è la **regola dell'ottetto**. Gli atomi che non ce l'hanno cercano di arrivarci in tre modi, che danno tre tipi di legame.
+
+- **Legame ionico.** Un atomo *cede* elettroni a un altro. Il sodio (1 elettrone di valenza) lo cede al cloro (7): il sodio diventa uno ione positivo, il cloro uno ione negativo, e i due si attirano. È il sale da cucina.
+- **Legame covalente.** Due atomi *condividono* una coppia di elettroni, uno ciascuno. La coppia sta tra i due nuclei e conta come propria per entrambi. È il legame del silicio, del carbonio, dell'idrogeno $\text{H}_2$.
+- **Legame metallico.** Negli atomi dei metalli gli elettroni di valenza sono legati così debolmente che si staccano tutti e formano un "mare" di elettroni liberi in mezzo agli ioni positivi. Per questo i metalli conducono così bene.
+
+## Il legame covalente
+
+Nel secondo modello del simulatore puoi avvicinare due atomi e guardare l'energia. Da lontano gli atomi non si influenzano. Avvicinandoli, ogni elettrone comincia a essere attratto anche dal nucleo dell'altro atomo: l'energia scende. Troppo vicini, i due nuclei, entrambi positivi, si respingono e l'energia risale. In mezzo c'è un minimo:
+
+- la distanza del minimo è la **lunghezza di legame** (0,235 nm per due atomi di silicio);
+- la profondità del minimo è l'**energia di legame**, quella che serve per romperlo (circa 2,3 eV per Si–Si).
+
+La nuvola che vedi tra i nuclei è la **coppia condivisa**: quando gli atomi sono legati, gli elettroni passano gran parte del tempo proprio lì, tra i due nuclei positivi che li attirano entrambi.
+
+## Il silicio: quattro legami a tetraedro
+
+Il silicio ha 4 elettroni di valenza e gliene mancano 4 per arrivare a 8. La soluzione è fare **4 legami covalenti** con 4 vicini: ogni legame mette in comune un elettrone del silicio e uno del vicino, e così ogni atomo "vede" 8 elettroni intorno a sé.
+
+I 4 legami si dispongono il più lontano possibile l'uno dall'altro, verso i vertici di un **tetraedro**, con angoli di 109,5°. Ripetendo questa unità in tutte le direzioni si ottiene il cristallo del silicio, con la stessa struttura del diamante. È il terzo modello del simulatore: aumenta il numero di atomi e guarda il cristallo crescere.
+
+In un cristallo perfetto a bassa temperatura tutti gli elettroni di valenza sono impegnati nei legami. Nessuno è libero di muoversi: per questo il silicio puro è un cattivo conduttore.
+
+## Dai livelli alle bande
+
+Un atomo isolato ha livelli di energia precisi. Quando due atomi si avvicinano, ogni livello si divide in due livelli leggermente diversi; con $N$ atomi si divide in $N$ livelli. In un cristallo, con miliardi di miliardi di atomi, quei livelli sono così fitti da formare delle **bande** continue.
+
+Nel silicio, alla distanza reale tra gli atomi, restano due bande:
+
+- la **banda di valenza**, piena: contiene gli elettroni dei legami;
+- la **banda di conduzione**, vuota: un elettrone che ci arriva è libero di muoversi nel cristallo.
+
+In mezzo c'è la **banda proibita**, larga $E_g = 1{,}12$ eV nel silicio: è l'energia che serve per strappare un elettrone da un legame. Il grafico delle bande nel simulatore mostra come nascono, cambiando la distanza tra gli atomi.
+
+La larghezza della banda proibita distingue i materiali:
+
+| Materiale | Banda proibita | Comportamento |
+|---|---|---|
+| rame | nessuna (bande sovrapposte) | conduttore |
+| germanio | 0,66 eV | semiconduttore |
+| silicio | 1,12 eV | semiconduttore |
+| diamante | 5,5 eV | isolante |
+| ossido di silicio | circa 9 eV | isolante (l'ossido dei MOSFET) |
+
+Un semiconduttore sta a metà: abbastanza isolante da poter controllare quante cariche ci sono, abbastanza "vicino" alla conduzione perché bastino poche impurità per cambiarlo. È esattamente quello che fa il drogaggio, nella prossima pagina: [Zona n e zona p](../zona-n-e-zona-p/).

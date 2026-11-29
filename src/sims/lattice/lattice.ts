@@ -7,7 +7,7 @@ import { circleTex, holeTex, makePoints, makeStage, pointsMat, type Stage3D } fr
 import { loadState, saveState, sliderHTML, syncSlider, whenVisible } from '../core/ui';
 import { latticeStrings } from './strings';
 
-type V3 = [number, number, number];
+export type V3 = [number, number, number];
 
 /* =====================================================================
    Fisica: concentrazioni di portatori con ionizzazione incompleta
@@ -62,8 +62,8 @@ type Phys = ReturnType<typeof semiconductor>;
 /* =====================================================================
    Reticoli: struttura del diamante (3D) e griglia quadrata (2D)
    ===================================================================== */
-interface Bond { a: number; b: number; mid: V3; u: V3; len: number }
-interface Graph { atoms: V3[]; bonds: Bond[]; atomBonds: number[][]; bondNb: number[][]; half: V3; cands: number[]; R: number }
+export interface Bond { a: number; b: number; mid: V3; u: V3; len: number }
+export interface Graph { atoms: V3[]; bonds: Bond[]; atomBonds: number[][]; bondNb: number[][]; half: V3; cands: number[]; R: number }
 function makeGraph(atoms: V3[], pairs: [number, number][], R: number): Graph {
   const c: V3 = [0, 0, 0];
   atoms.forEach((p) => { c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; });
@@ -81,7 +81,7 @@ function makeGraph(atoms: V3[], pairs: [number, number][], R: number): Graph {
   const cands = A.map((_, i) => i).filter((i) => atomBonds[i].length === 4);
   return { atoms: A, bonds, atomBonds, bondNb, half, cands, R };
 }
-function diamond(n = 2, a = 3.0): Graph {
+export function diamond(n = 2, a = 3.0): Graph {
   const basis: V3[] = [[0, 0, 0], [0, 0.5, 0.5], [0.5, 0, 0.5], [0.5, 0.5, 0]];
   const all: V3[] = [];
   const seen = new Set<string>();

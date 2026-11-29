@@ -1,0 +1,53 @@
+---
+/**
+ * Simulatore: atomo a gusci, legame covalente, cristallo e bande.
+ * Uso in MDX:  <BondsSim lang="it" tab="atom" />   (tab: atom | bond | crystal)
+ */
+import type { Lang } from '../../i18n';
+import { bondsStrings } from '../../sims/bonds/strings';
+import '../../styles/sim.css';
+
+interface Props { lang: Lang; tab?: 'atom' | 'bond' | 'crystal' }
+const { lang, tab = 'atom' } = Astro.props;
+const S = bondsStrings(lang);
+---
+<div class="sim" id="sim-bonds" data-sim="bonds" data-lang={lang} data-tab={tab} data-pagefind-ignore>
+  <div class="sim-main">
+    <section>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-r="t-atom">{S.tabs[0]}</button>
+        <button role="tab" data-r="t-bond">{S.tabs[1]}</button>
+        <button role="tab" data-r="t-crystal">{S.tabs[2]}</button>
+        <span class="sp"></span>
+        <button class="btn" data-r="pz">{S.pause(false)}</button>
+        <button class="btn" data-r="rv">{S.center}</button>
+      </div>
+      <div class="stage" data-r="stage"><canvas data-r="cv"></canvas></div>
+      <p class="cap" data-r="cap"></p>
+    </section>
+    <aside class="panel">
+      <div>
+        <div class="sub" data-r="bigL"></div>
+        <div class="big" data-r="big"></div>
+      </div>
+      <div class="kv" data-r="kv"></div>
+      <div data-r="ctl" style="display:flex;flex-direction:column;gap:14px"></div>
+    </aside>
+  </div>
+  <div class="expl">
+    <div><h3 data-r="eh"></h3><div data-r="et"></div></div>
+    <div></div>
+  </div>
+  <div class="charts">
+    <div><h3 data-r="h1"></h3><div class="fig"><svg data-r="f1"></svg></div><p class="cap" data-r="c1"></p></div>
+    <div><h3 data-r="h2"></h3><div class="fig"><svg data-r="f2"></svg></div><p class="cap" data-r="c2"></p></div>
+  </div>
+</div>
+<style is:global>
+  .sim .seg.el .btn { flex: 0 0 auto; min-width: 52px; }
+  @media (min-width: 900px) { .sim[data-sim='bonds'] .expl { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script>
+  import { initBonds } from '../../sims/bonds/bonds';
+  document.querySelectorAll<HTMLElement>('[data-sim="bonds"]').forEach((el) => initBonds(el));
+</script>

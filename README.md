@@ -36,6 +36,7 @@ src/
   components/sims/          componenti Astro dei simulatori (markup)
   sims/
     core/                   codice comune: fisica, formattazione numeri, 3D, grafici SVG, controlli
+    bonds/                  atomo a gusci, legame covalente, cristallo e bande
     lattice/                reticolo cristallino: drogaggio, elettroni liberi e lacune
     diode/                  diodo a giunzione pn
     mosfet/                 simulatore NMOS/PMOS (logica + testi IT/EN)
@@ -88,7 +89,7 @@ import MosfetSim from '../../../../components/sims/MosfetSim.astro';
 <MosfetSim type="n" lang="it" />
 ```
 
-Disponibili: `LatticeSim` (reticolo, `type={0}` intrinseco, `{1}` tipo n, `{2}` tipo p), `DiodeSim`, `MoscapSim` e `MosfetSim` (`type="n"` o `"p"`). Ogni simulatore carica three.js solo nelle pagine che lo usano, e si ferma quando non è visibile sullo schermo.
+Disponibili: `BondsSim` (atomo, legame, cristallo: `tab="atom"`, `"bond"` o `"crystal"`), `LatticeSim` (reticolo, `type={0}` intrinseco, `{1}` tipo n, `{2}` tipo p), `DiodeSim`, `MoscapSim` e `MosfetSim` (`type="n"` o `"p"`). Ogni simulatore carica three.js solo nelle pagine che lo usano, e si ferma quando non è visibile sullo schermo.
 
 ### Scriverne uno nuovo
 

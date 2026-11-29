@@ -1,0 +1,84 @@
+---
+title: Atoms, electrons and bonds
+description: What an atom is made of, what valence electrons are, why atoms bond and how silicon's bonds give rise to energy bands. With interactive 3D models.
+segment: atoms-and-bonds
+order: 0
+sim: true
+---
+import BondsSim from '../../../../components/sims/BondsSim.astro';
+
+To understand why free electrons and holes appear in doped silicon you need three ideas: what an atom is made of, how atoms bond to each other, and what happens when billions of them come together in a crystal. The simulator below has a model for each; the explanation follows the same order.
+
+<BondsSim lang="en" tab="atom" />
+
+## The atom
+
+An atom is made of a tiny **nucleus**, with **protons** (positive charge) and **neutrons** (no charge), surrounded by **electrons** (negative charge). The number of protons, the *atomic number* $Z$, decides which element it is: 14 protons means silicon. In a neutral atom there are as many electrons as protons.
+
+Electrons do not sit just anywhere: they occupy **shells** (or energy levels) at increasing distances from the nucleus, and each shell has a maximum number of places: 2 in the first, 8 in the second, 18 in the third. Silicon has 14 electrons arranged like this:
+
+$$
+\text{Si}:\ 2 + 8 + 4
+$$
+
+Inner-shell electrons are tightly bound to the nucleus and take part in nothing. What counts is the outer shell: the **valence electrons**. They form bonds, decide the element's chemistry and, in semiconductors, carry the current.
+
+| Valence electrons | Elements | Role in silicon |
+|---|---|---|
+| 3 | boron (B), aluminium (Al), gallium (Ga) | p-type dopants |
+| 4 | carbon (C), silicon (Si), germanium (Ge) | form the crystal |
+| 5 | nitrogen (N), phosphorus (P), arsenic (As), antimony (Sb) | n-type dopants |
+
+<div class="note">
+
+The shell model, with electrons circling on orbits, is a simplification. In reality an electron has no precise trajectory: quantum mechanics only says where it is *likely* to be found, a kind of cloud called an **orbital**. To count electrons and understand bonds, though, shells are enough.
+
+</div>
+
+## Why atoms bond
+
+An atom is especially stable when its outer shell is complete, with 8 electrons (2 for hydrogen): this is the **octet rule**. Atoms that don't have it try to get there in three ways, giving three kinds of bond.
+
+- **Ionic bond.** One atom *gives* electrons to another. Sodium (1 valence electron) gives it to chlorine (7): sodium becomes a positive ion, chlorine a negative ion, and the two attract. This is table salt.
+- **Covalent bond.** Two atoms *share* a pair of electrons, one each. The pair sits between the two nuclei and counts as its own for both. This is the bond in silicon, carbon and hydrogen $\text{H}_2$.
+- **Metallic bond.** In metal atoms the valence electrons are so loosely held that they all break away and form a "sea" of free electrons among the positive ions. That is why metals conduct so well.
+
+## The covalent bond
+
+In the simulator's second model you can bring two atoms together and watch the energy. Far apart, the atoms don't affect each other. As they approach, each electron starts being attracted by the other atom's nucleus as well: the energy drops. Too close, the two nuclei, both positive, repel and the energy rises again. In between there is a minimum:
+
+- the distance of the minimum is the **bond length** (0.235 nm for two silicon atoms);
+- the depth of the minimum is the **bond energy**, what it takes to break it (about 2.3 eV for Si–Si).
+
+The cloud you see between the nuclei is the **shared pair**: when the atoms are bonded, the electrons spend much of their time right there, between the two positive nuclei that both attract them.
+
+## Silicon: four bonds in a tetrahedron
+
+Silicon has 4 valence electrons and is 4 short of 8. The solution is to form **4 covalent bonds** with 4 neighbours: each bond shares one electron from the silicon and one from the neighbour, so every atom "sees" 8 electrons around itself.
+
+The 4 bonds point as far from each other as possible, towards the corners of a **tetrahedron**, at 109.5° angles. Repeating this unit in every direction gives the silicon crystal, with the same structure as diamond. That is the simulator's third model: increase the number of atoms and watch the crystal grow.
+
+In a perfect crystal at low temperature every valence electron is tied up in a bond. None is free to move: that is why pure silicon is a poor conductor.
+
+## From levels to bands
+
+An isolated atom has precise energy levels. When two atoms approach, each level splits into two slightly different levels; with $N$ atoms it splits into $N$ levels. In a crystal, with billions of billions of atoms, those levels are so dense they form continuous **bands**.
+
+In silicon, at the real spacing between atoms, two bands remain:
+
+- the **valence band**, full: it holds the bond electrons;
+- the **conduction band**, empty: an electron that gets there is free to move through the crystal.
+
+In between lies the **band gap**, $E_g = 1.12$ eV in silicon: the energy needed to tear an electron out of a bond. The band chart in the simulator shows how they arise as the spacing between atoms changes.
+
+The width of the band gap tells materials apart:
+
+| Material | Band gap | Behaviour |
+|---|---|---|
+| copper | none (overlapping bands) | conductor |
+| germanium | 0.66 eV | semiconductor |
+| silicon | 1.12 eV | semiconductor |
+| diamond | 5.5 eV | insulator |
+| silicon dioxide | about 9 eV | insulator (the MOSFET oxide) |
+
+A semiconductor sits in the middle: insulating enough that you can control how many charges it holds, "close" enough to conduction that a few impurities change it. That is exactly what doping does, on the next page: [n-type and p-type regions](../n-and-p-regions/).
