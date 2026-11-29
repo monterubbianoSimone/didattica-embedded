@@ -1,0 +1,38 @@
+---
+/**
+ * Disegno a fasi del tempo di setup o di hold dentro il flip-flop.
+ * Uso in MDX:  <SetupHoldSteps lang="it" kind="setup" />   (kind: setup | hold)
+ */
+import type { Lang } from '../../i18n';
+import { stepsStrings } from '../../sims/timing/strings';
+import '../../styles/sim.css';
+
+interface Props { lang: Lang; kind: 'setup' | 'hold' }
+const { lang, kind } = Astro.props;
+const S = stepsStrings(lang);
+---
+<div class="sim tsim shs" id={`sim-steps-${kind}`} data-sim="steps" data-lang={lang} data-kind={kind} data-pagefind-ignore>
+  <div>
+    <div class="seg" style="margin:0 0 10px">{S.cases[kind].map((c, i) => <button class="btn" data-case={i}>{c}</button>)}</div>
+    <div class="shs-fig"><svg data-r="sv" viewBox="0 0 680 482"></svg></div>
+    <p class="shs-cap" data-r="cap"></p>
+    <div class="shs-nav">
+      <button class="btn" data-r="pv" aria-label={S.prev}>←</button>
+      <span data-r="dots" style="display:flex;gap:6px"></span>
+      <button class="btn" data-r="nx" aria-label={S.next}>→</button>
+      <span data-r="sn" class="sub"></span>
+    </div>
+  </div>
+</div>
+<style is:global>
+  .sim.shs { gap: 0; }
+  .sim.shs .shs-fig { border: 1px solid var(--line); border-radius: 14px; background: var(--stage); padding: 6px; }
+  .sim.shs .shs-fig svg { display: block; width: 100%; height: auto; }
+  .sim.shs .shs-cap { min-height: 4.8em; margin: 12px 0 10px; font-size: 16px; }
+  .sim.shs .shs-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .sim.shs .shs-nav .btn { min-width: 52px; font-size: 18px; }
+</style>
+<script>
+  import { initSteps } from '../../sims/timing/steps';
+  document.querySelectorAll<HTMLElement>('[data-sim="steps"]').forEach((el) => initSteps(el));
+</script>

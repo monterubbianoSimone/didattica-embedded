@@ -7,6 +7,7 @@ sim: true
 ---
 import TimingSim from '../../../../components/sims/TimingSim.astro';
 import TimingPathSim from '../../../../components/sims/TimingPathSim.astro';
+import SetupHoldSteps from '../../../../components/sims/SetupHoldSteps.astro';
 
 A **D flip-flop** is the memory cell of synchronous digital circuits: at every **rising edge** of the clock it looks at input D, stores it and presents it on output Q, where it stays until the next edge. Registers, counters, state machines, a microcontroller's peripherals and the CPU itself are made of flip-flops.
 
@@ -31,42 +32,99 @@ The model is simplified (one RC node, a latch that amplifies exponentially, fixe
 The most common D flip-flop in CMOS circuits is the **master–slave** type: two **latches** one after the other, driven by opposite phases of the clock.
 
 - The **master** is transparent while the clock is low: its **input gate**, a [transmission gate](../mosfet-as-a-switch/), conducts and the internal node X follows D.
-- When the clock rises, the master input gate closes and a second gate switches on, closing a **loop of two inverters**: the value of X is trapped there, because each inverter reinforces the other.
+- When the clock rises, the master input gate cuts off (stops conducting) and a second gate switches on, closing a **loop of two inverters**: the value of X is trapped there, because each inverter reinforces the other.
 - At the same moment the **slave** becomes transparent and brings the master's value to output Q.
 - When the clock goes low again the slave locks, holds Q, and the master goes back to watching D.
 
-The result is that Q changes only at the rising edge. The delicate point is the instant the master input gate closes: that is where setup and hold come from.
+The result is that Q changes only at the rising edge. The delicate point is the instant the master input gate cuts off: that is where setup and hold come from.
 
 ## Why setup time is needed
 
-Node X is not an abstraction: it is a piece of metal connected to the inverter gates, so it has a **capacitance**. The input gate connecting it to D is a transistor that is on, so it has a **resistance**. When D changes, X does not jump to the new value but charges (or discharges) like an RC circuit:
+### The flip-flop does not read D, it reads X
+
+The most natural idea is that at the clock edge the flip-flop "looks" at D and remembers it: then it would be enough for D to be right at the instant of the edge. But the edge does not look at D. It does one thing only: **it cuts node X off from the input**, and from then on the loop of two inverters holds X in place, reinforcing it continuously. That is what **storing** means: X is isolated from everything before it and kept where it is.
+
+So the flip-flop remembers **the voltage X had at the instant it was cut off**, not D's. And X is not D: it is a piece of metal connected to the gates of other transistors, so a small **capacitor**, and the gate connecting it to the input is a transistor that is on, so a **resistance**. When D changes, X does not jump to the new value: it charges (or discharges) like an RC circuit.
 
 $$
 V_X(t) = V_{new} + (V_{old} - V_{new})\,e^{-t/\tau_{in}}, \qquad \tau_{in} = R_{gate}\,C_X
 $$
 
-On top of that the data reaches the gate with a small delay, because it first goes through an input inverter ($t_{D,int}$ in the simulator).
+On top of that the data reaches the gate with a small delay, because it first goes through the **input inverter**. That inverter is there for two reasons: it isolates the internal node from the external wire, which may be long or weakly driven, and it drives the gate with a strong, consistent signal.
 
-If D changes shortly before the edge, X is still halfway when the gate closes. The inverter loop starts from that intermediate value and has to decide which way to fall. If X is just past the middle towards the new value, the latch captures it in the end, but takes longer. If X has not even crossed the middle, the latch captures the **old** value: the new data is lost.
+It is like reading a thermometer just moved from cold water to hot water: it still reads cold. It is not enough for the water to be hot when you look; it must have been hot long enough for the thermometer to catch up. And the "snapshot" itself is quick: the slow one is the subject, X, which has to get into position first.
 
-The **setup time** is how long before the edge D must change so that X gets close enough to the new value. By convention it is the point where the delay $t_{CQ}$ grows by 10% over its nominal value.
+### The steps, one by one
+
+The drawing follows the data path (from pin D through the inverter and the gate to node X, drawn as a container that fills up) and the clock path (from pin CLK, through its inverters, to the gate). Use the arrows to move from step to step and compare the two cases.
+
+<SetupHoldSteps lang="en" kind="setup" />
+
+In both cases D is already 1 when the edge arrives, yet in the second one the flip-flop stores 0: when the gate cuts off, X is below the middle, and the loop pushes it towards 0. Had X been just above the middle, the latch would have captured the right value, but taken longer.
+
+The **setup time** is the minimum lead with which D must change so that, at the moment of cut-off, X is already close enough to the new value. By convention it is the point where the delay $t_{CQ}$ grows by 10% over its nominal value.
+
+### Why X is slower than the edges
+
+The D and clock edges are RC transitions too: every wire has a capacitance and every transistor driving it has a resistance. In the drawings they are vertical steps only for simplicity; in a real chip an edge takes a few tens of picoseconds, roughly as long as X takes to charge. Setup does not come from one thing being slow and the others instant, but from comparing **two chains of delays** starting at the pins:
+
+- **data chain**: the D edge, the input inverter, charging X through the gate up to a safe level;
+- **clock chain**: the clock edge, the internal clock inverters, the gate switching off.
+
+The data chain has "harder" links, for three reasons:
+
+1. X is charged **through a switch**, which adds its resistance in series;
+2. **getting halfway is not enough**: delays are usually measured at 50%, but X must get nearly all the way (say 90%) for the latch to decide quickly, and going from 50% to 90% takes an RC circuit more than twice as long as reaching 50%;
+3. **clock wires are driven by large transistors**, because the clock drives thousands of flip-flops and its edges must be sharp, while nodes like X use small transistors that take little area and power.
+
+The gate does not cut off at a precise instant either: as the clock rises its resistance grows, it conducts less and less but keeps feeding a little charge into X, until X stops moving. A slow clock edge pushes that instant a little later. That is why datasheets and FPGA libraries give setup and hold **as a function of edge steepness**.
+
+### Setup is a property of the flip-flop
+
+Putting the two chains together:
+
+$$
+t_{su} \approx \underbrace{(\text{D} \rightarrow \text{X charged})}_{\text{data path}} \;-\; \underbrace{(\text{CLK} \rightarrow \text{gate cut off})}_{\text{clock path}}
+$$
+
+Both paths are **inside** the flip-flop: setup is a figure of the component, given on the datasheet for certain supply, temperature and edge-slope conditions. Things that depend on the surrounding circuit, such as the clock delay between one flip-flop and another (skew) or its cycle-to-cycle variation (jitter), are added later, in the analysis of the path between two flip-flops.
+
+Faster transistors (more current, smaller capacitances) shorten every RC time, so they shrink the window: in discrete CMOS logic setup is a few nanoseconds, inside a modern processor a few tens of picoseconds. A higher supply voltage lowers setup, high temperature raises it: that is why datasheets give the worst case. Bigger transistors are not free though: they have larger capacitances, take more area and use more power, which is why cell libraries often offer several versions of the same flip-flop, faster or smaller.
 
 ## Why hold time is needed
 
-The clock arriving at the flip-flop pin does not close the gate instantly: inside, it goes through one or two inverters that generate the two clock phases, and that takes a delay $t_{CK,int}$. For that time, **after** the edge, the master input gate is still open and watching D.
+The clock edge reaching the pin does not cut the gate off immediately: inside, it must go through the inverters that generate the two clock phases, and switching the gate off takes time too, because turning its transistors off means charging or discharging their gates. During that interval, **after** the edge, the gate still conducts and "sees" D. If D changes in there, the new value can get in. In the drawing X is already full (D has been 1 for a while) and the flip-flop must store that 1.
 
-If D changes in that interval, the new value gets in and moves X. If it moves it past the middle, the flip-flop captures the **new** data instead of the one present at the edge: that is an error, because in the circuit the new data was meant to be captured at the **next** edge. The **hold time** is how long after the edge D must stay stable to prevent it.
+<SetupHoldSteps lang="en" kind="hold" />
 
-Setup and hold therefore depend on a race between two internal delays, the data's and the clock's:
+If D changes too soon after the edge, how badly things go depends on how far X manages to move before the cut-off:
+
+- **X drops a little but stays past the middle**: the latch brings it back to the full level. The stored data is correct, it just takes longer.
+- **X ends up near the middle**: metastability, the latch hangs in the balance for an unpredictable time and then falls to a random side.
+- **X crosses the middle**: the **new** data is stored instead of the one present at the edge. This is the nastiest error, because the output looks like perfectly valid data: it is just the wrong data.
+
+Setup exists because the **data** is slow to get inside, hold because the **clock** is slow to get inside. The input inverter delay instead **helps** hold, because the new data reaches the gate a little later. Hold time is therefore roughly the clock path to the gate minus the data path to the gate, and setup and hold depend on the same race:
 
 - a slower internal **data** path lengthens setup and shortens hold;
 - a slower internal **clock** path shortens setup and lengthens hold.
 
-If the internal clock is faster than the internal data, hold becomes **negative**: D may change even slightly *before* the edge without disturbing anything. Many modern flip-flops are designed that way on purpose, because a zero or negative hold makes circuits much easier to get working. Try changing $t_{D,int}$ and $t_{CK,int}$ in the simulator.
+The flip-flop designer can therefore move the window: by deliberately slowing the internal clock they get a small, zero or even negative setup, but hold grows by the same amount. What fast transistors really reduce is the **total width** of the window, setup plus hold. If the internal clock is faster than the internal data, hold becomes **negative**: D may change even slightly *before* the edge without disturbing anything. Many modern flip-flops are designed that way, because a zero or negative hold makes circuits much easier to get working. Try changing $t_{D,int}$ and $t_{CK,int}$ in the simulator.
+
+### It is not the inverters' fault
+
+The internal inverters move the window and change its width, but they do not create it. Remove them and you would still have a node X to charge through a resistance (setup) and a gate that, being made of capacitances too, switches off a little after the edge (hold). And even with perfect transistors the deciding loop needs to start far enough from the middle, or it takes a very long time. Setup and hold exist because in a physical circuit nothing changes in zero time.
+
+## Who decides how long D stays put
+
+Nobody sets it as a number: D changes when the circuit driving it changes. There are three typical cases.
+
+- **D comes from another flip-flop in the same circuit.** This is the most common case. At the same edge flip-flop B stores its D and flip-flop A, before it, launches a new value, which is B's D. The new value reaches B after $t_{CQ} + t_{logic,min}$, and that time must exceed B's hold. The designer, or the synthesis tool, checks it for every path and, if a path is too fast, deliberately adds buffers to slow it down. That is why flip-flops have small or zero hold: even with no logic in between, $t_{CQ}$ is enough to keep the data stable.
+- **D comes from another chip, through a protocol.** The protocol and the transmitter's datasheet decide. In SPI the transmitter changes the data on one edge and the receiver reads it on the opposite one, so the data stays put for about half a period. In I²C the specification sets minimum times. Microcontroller datasheets give these times for their peripherals, and you check they are compatible with the chip on the other side.
+- **D is asynchronous**: a button, a sensor, a signal with another clock. Nobody can decide when it changes, so sooner or later it will change inside the window. You accept that it will happen now and then and use a synchroniser, as explained below.
 
 ## When the window is violated: metastability
 
-The worst case is when D changes at exactly the instant that makes X sit at precisely half of $V_{DD}$ when the gate closes. The inverter loop has two stable states (0 and 1) and an **unstable** equilibrium in between, like a ball on top of a ridge between two valleys. The feedback amplifies the offset $\delta$ from the middle exponentially:
+The worst case is when D changes at exactly the instant that makes X sit at precisely half of $V_{DD}$ when the gate cuts off. The inverter loop has two stable states (0 and 1) and an **unstable** equilibrium in between, like a ball on top of a ridge between two valleys. The feedback amplifies the offset $\delta$ from the middle exponentially:
 
 $$
 \delta(t) = \delta_0\,e^{t/\tau} \qquad\Rightarrow\qquad t_{res} = \tau\,\ln\frac{V_{DD}/2}{|\delta_0|}

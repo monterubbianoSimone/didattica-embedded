@@ -198,7 +198,7 @@ export function initTiming(root: HTMLElement) {
     setLab('w1', '1', 'V_DD');
     labels.wr.s.visible = blendNow > 0.5;
     setLab('wr', S.lbl.ridge);
-    setLab('wt', 't = ' + fmt(t, 0) + ' ps', blendNow > 0.5 ? (lang === 'it' ? 'porta chiusa: retroazione' : 'gate closed: feedback') : (lang === 'it' ? 'porta aperta: segue il dato' : 'gate open: follows the data'));
+    setLab('wt', 't = ' + fmt(t, 0) + ' ps', blendNow > 0.5 ? (lang === 'it' ? 'porta staccata: retroazione' : 'gate cut off: feedback') : (lang === 'it' ? 'porta che conduce: segue il dato' : 'gate conducting: follows the data'));
   }
   function updFF(t: number) {
     const [a, b] = ab(), n = nodes(fp(), P.td, a, b, C, t);

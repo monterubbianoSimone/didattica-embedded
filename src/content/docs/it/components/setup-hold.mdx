@@ -7,6 +7,7 @@ sim: true
 ---
 import TimingSim from '../../../../components/sims/TimingSim.astro';
 import TimingPathSim from '../../../../components/sims/TimingPathSim.astro';
+import SetupHoldSteps from '../../../../components/sims/SetupHoldSteps.astro';
 
 Un **flip-flop D** è la cella di memoria dei circuiti digitali sincroni: a ogni **fronte di salita** del clock guarda l'ingresso D, lo memorizza e lo presenta sull'uscita Q, dove resta fino al fronte successivo. Registri, contatori, macchine a stati, le periferiche di un microcontrollore e la CPU stessa sono fatti di flip-flop.
 
@@ -31,42 +32,99 @@ Il modello è semplificato (un nodo RC, un latch che amplifica in modo esponenzi
 Il flip-flop D più usato nei circuiti CMOS è il **master–slave**: due **latch** uno dopo l'altro, comandati da fasi opposte del clock.
 
 - Il **master** è trasparente quando il clock è basso: la sua **porta d'ingresso**, una [transmission gate](../mosfet-interruttore/), conduce e il nodo interno X segue D.
-- Quando il clock sale, la porta d'ingresso del master si chiude e si accende una seconda porta che chiude un **anello di due invertitori**: il valore di X resta intrappolato lì, perché ogni invertitore rinforza l'altro.
+- Quando il clock sale, la porta d'ingresso del master si stacca (smette di condurre) e si accende una seconda porta che chiude un **anello di due invertitori**: il valore di X resta intrappolato lì, perché ogni invertitore rinforza l'altro.
 - Nello stesso momento lo **slave** diventa trasparente e porta il valore del master sull'uscita Q.
 - Quando il clock torna basso lo slave si blocca, tiene Q fermo, e il master torna a guardare D.
 
-Il risultato è che Q cambia solo in corrispondenza del fronte di salita. Il punto delicato è l'istante in cui la porta d'ingresso del master si chiude: è lì che nascono setup e hold.
+Il risultato è che Q cambia solo in corrispondenza del fronte di salita. Il punto delicato è l'istante in cui la porta d'ingresso del master si stacca: è lì che nascono setup e hold.
 
 ## Perché serve il tempo di setup
 
-Il nodo X non è un'astrazione: è un pezzo di metallo collegato ai gate degli invertitori, quindi ha una **capacità**. La porta d'ingresso che lo collega a D è un transistor acceso, quindi ha una **resistenza**. Quando D cambia, X non salta al nuovo valore ma si carica (o si scarica) come un circuito RC:
+### Il flip-flop non legge D, legge X
+
+L'idea più naturale è che al fronte del clock il flip-flop "guardi" D e se lo ricordi: allora basterebbe che D fosse giusto nell'istante del fronte. Ma il fronte non guarda D. Fa una cosa sola: **stacca il nodo X dall'ingresso**, e da quel momento l'anello dei due invertitori tiene X fermo rinforzandolo di continuo. È questo che vuol dire **memorizzare**: X viene isolato da tutto quello che c'è prima e tenuto dov'è.
+
+Il flip-flop quindi ricorda **la tensione che X aveva nell'istante dello stacco**, non quella di D. E X non è D: è un pezzo di metallo collegato ai gate di altri transistor, quindi un piccolo **condensatore**, e la porta che lo collega all'ingresso è un transistor acceso, quindi una **resistenza**. Quando D cambia, X non salta al nuovo valore: si carica (o si scarica) come un circuito RC.
 
 $$
 V_X(t) = V_{nuovo} + (V_{vecchio} - V_{nuovo})\,e^{-t/\tau_{in}}, \qquad \tau_{in} = R_{porta}\,C_X
 $$
 
-In più il dato arriva alla porta con un piccolo ritardo, perché prima attraversa un invertitore d'ingresso ($t_{D,int}$ nel simulatore).
+In più il dato arriva alla porta con un piccolo ritardo, perché prima attraversa l'**invertitore d'ingresso**. Questo invertitore c'è per due motivi: isola il nodo interno dal filo esterno, che può essere lungo o pilotato debolmente, e pilota la porta con un segnale forte e sempre uguale.
 
-Se D cambia poco prima del fronte, quando la porta si chiude X è ancora a metà strada. L'anello di invertitori parte da quel valore intermedio e deve decidere da che parte cadere. Se X è appena oltre la metà verso il valore nuovo, il latch alla fine lo cattura, ma ci mette di più. Se X non ha nemmeno superato la metà, il latch cattura il valore **vecchio**: il dato nuovo è andato perso.
+È come leggere un termometro appena spostato dall'acqua fredda a quella calda: segna ancora freddo. Non basta che l'acqua sia calda nel momento in cui guardi, deve esserlo da abbastanza tempo perché il termometro si sia adeguato. E lo "scatto" in sé è veloce: lento è il soggetto, X, che deve mettersi in posa prima.
 
-Il **tempo di setup** è quanto prima del fronte deve cambiare D perché X arrivi abbastanza vicino al nuovo valore. Per convenzione si sceglie il punto in cui il ritardo $t_{CQ}$ cresce del 10% rispetto al valore nominale.
+### Le fasi, una per una
+
+Il disegno segue il percorso del dato (dal piedino D all'invertitore, alla porta, fino al nodo X, disegnato come un recipiente che si riempie) e quello del clock (dal piedino CLK, attraverso i suoi invertitori, fino alla porta). Usa le frecce per passare da una fase all'altra e confronta i due casi.
+
+<SetupHoldSteps lang="it" kind="setup" />
+
+In entrambi i casi D vale già 1 quando arriva il fronte, eppure nel secondo il flip-flop memorizza 0: quando la porta si stacca X è sotto la metà, e l'anello lo spinge verso 0. Se X fosse stato appena sopra la metà, il latch avrebbe catturato il valore giusto, ma ci avrebbe messo di più.
+
+Il **tempo di setup** è l'anticipo minimo con cui D deve cambiare perché, al momento dello stacco, X sia già abbastanza vicino al nuovo valore. Per convenzione si sceglie il punto in cui il ritardo $t_{CQ}$ cresce del 10% rispetto al valore nominale.
+
+### Perché X è più lento dei fronti
+
+Anche i fronti di D e del clock sono transizioni RC: ogni filo ha una capacità e ogni transistor che lo pilota ha una resistenza. Nei disegni sono gradini verticali solo per semplicità; in un chip vero un fronte ci mette qualche decina di picosecondi, più o meno quanto X a caricarsi. Il setup non nasce perché una cosa è lenta e le altre istantanee, ma dal confronto tra **due catene di ritardi** che partono dai piedini:
+
+- **catena del dato**: il fronte di D, l'invertitore d'ingresso, la carica di X attraverso la porta fino a un livello sicuro;
+- **catena del clock**: il fronte del clock, gli invertitori interni del clock, lo spegnimento della porta.
+
+La catena del dato ha anelli più "faticosi", per tre motivi:
+
+1. X si carica **attraverso un interruttore**, che aggiunge la sua resistenza in serie;
+2. **non basta arrivare a metà**: i ritardi di solito si misurano al 50%, ma X deve arrivare quasi in fondo (per esempio al 90%) perché il latch decida in fretta, e da 50% a 90% un circuito RC impiega più del doppio del tempo che serve per arrivare a 50%;
+3. **i fili del clock sono pilotati da transistor grandi**, perché il clock comanda migliaia di flip-flop e i suoi fronti devono essere ripidi, mentre nodi come X sono fatti con transistor piccoli, che occupano poco e consumano poco.
+
+Anche la porta non si stacca in un istante preciso: mentre il clock sale la sua resistenza cresce, conduce sempre meno ma continua a portare un po' di carica su X, finché X non si muove più. Un fronte di clock lento sposta un po' più in là quell'istante. Per questo i datasheet e le librerie delle FPGA danno setup e hold **in funzione della ripidità dei fronti**.
+
+### Il setup è una caratteristica del flip-flop
+
+Mettendo insieme le due catene:
+
+$$
+t_{su} \approx \underbrace{(\text{D} \rightarrow \text{X carico})}_{\text{percorso del dato}} \;-\; \underbrace{(\text{CLK} \rightarrow \text{porta staccata})}_{\text{percorso del clock}}
+$$
+
+Entrambi i percorsi sono **dentro** il flip-flop: il setup è un numero del componente, dato sul datasheet per certe condizioni di alimentazione, temperatura e pendenza dei fronti. Le cose che dipendono dal circuito intorno, come il ritardo del clock tra un flip-flop e l'altro (skew) o le sue variazioni da un ciclo all'altro (jitter), si sommano dopo, nell'analisi del percorso tra due flip-flop.
+
+Transistor più veloci (più corrente, capacità più piccole) accorciano tutti i tempi RC, quindi restringono la finestra: nella logica CMOS discreta il setup è di qualche nanosecondo, dentro un processore moderno di qualche decina di picosecondi. Con tensione più alta il setup cala, a temperatura alta cresce: per questo i datasheet danno il caso peggiore. Transistor più grandi però non sono gratis: hanno capacità maggiori, occupano più area e consumano di più, e per questo le librerie offrono spesso più versioni dello stesso flip-flop, più veloci o più piccole.
 
 ## Perché serve il tempo di hold
 
-Il clock che arriva al piedino del flip-flop non chiude la porta istantaneamente: dentro passa per uno o due invertitori che generano le due fasi del clock, e questo richiede un ritardo $t_{CK,int}$. Per quel tempo, **dopo** il fronte, la porta d'ingresso del master è ancora aperta e guarda D.
+Il fronte del clock che arriva al piedino non stacca la porta subito: dentro deve attraversare gli invertitori che generano le due fasi del clock, e anche lo spegnimento della porta richiede tempo, perché per spegnere i suoi transistor bisogna caricare o scaricare i loro gate. In quell'intervallo, **dopo** il fronte, la porta conduce ancora e "guarda" D. Se D cambia lì dentro, il nuovo valore può entrare. Nel disegno X è già pieno (D valeva 1 da tempo) e il flip-flop deve memorizzare quell'1.
 
-Se D cambia in quell'intervallo, il nuovo valore riesce a entrare e sposta X. Se lo sposta oltre la metà, il flip-flop cattura il dato **nuovo** invece di quello presente al fronte: è un errore, perché nel circuito quel dato nuovo doveva essere catturato al fronte **successivo**. Il **tempo di hold** è quanto a lungo dopo il fronte D deve restare fermo per evitarlo.
+<SetupHoldSteps lang="it" kind="hold" />
 
-Setup e hold dipendono quindi da una gara tra due ritardi interni, quello del dato e quello del clock:
+Se D cambia troppo presto dopo il fronte, quanto va male dipende da quanto X riesce a spostarsi prima dello stacco:
+
+- **X scende un po' ma resta oltre la metà**: il latch lo riporta al livello pieno. Il dato memorizzato è giusto, ci vuole solo più tempo.
+- **X finisce vicino alla metà**: metastabilità, il latch resta in bilico per un tempo imprevedibile e poi cade da una parte a caso.
+- **X supera la metà**: viene memorizzato il dato **nuovo** invece di quello presente al fronte. È l'errore più subdolo, perché l'uscita sembra un dato perfettamente valido: solo che è quello sbagliato.
+
+Il setup esiste perché il **dato** è lento ad arrivare dentro, l'hold perché il **clock** è lento ad arrivare dentro. Il ritardo dell'invertitore d'ingresso invece **aiuta** l'hold, perché il dato nuovo arriva alla porta un po' più tardi. Il tempo di hold è quindi circa il percorso del clock fino alla porta meno il percorso del dato fino alla porta, e setup e hold dipendono dalla stessa gara:
 
 - un percorso interno del **dato** più lento allunga il setup e accorcia l'hold;
 - un percorso interno del **clock** più lento accorcia il setup e allunga l'hold.
 
-Se il clock interno è più veloce del dato interno, l'hold diventa **negativo**: D può cambiare persino un po' *prima* del fronte senza disturbare. Molti flip-flop moderni sono progettati così apposta, perché un hold negativo o nullo rende i circuiti molto più facili da far funzionare. Prova nel simulatore a cambiare $t_{D,int}$ e $t_{CK,int}$.
+Chi progetta il flip-flop può quindi spostare la finestra: rallentando apposta il clock interno ottiene un setup piccolo, nullo o perfino negativo, ma l'hold cresce della stessa quantità. Quello che i transistor veloci riducono davvero è la **larghezza totale** della finestra, setup più hold. Se il clock interno è più veloce del dato interno l'hold diventa **negativo**: D può cambiare persino un po' *prima* del fronte senza disturbare. Molti flip-flop moderni sono progettati così, perché un hold nullo o negativo rende i circuiti molto più facili da far funzionare. Prova nel simulatore a cambiare $t_{D,int}$ e $t_{CK,int}$.
+
+### Non è colpa degli invertitori
+
+Gli invertitori interni spostano la finestra e cambiano quanto è larga, ma non sono loro a crearla. Togliendoli resterebbero comunque un nodo X da caricare attraverso una resistenza (setup) e una porta che, essendo anch'essa fatta di capacità, si spegne un po' dopo il fronte (hold). E anche con transistor perfetti l'anello che decide ha bisogno di partire da abbastanza lontano dalla metà, altrimenti impiega un tempo lunghissimo. Setup e hold esistono perché in un circuito fisico niente cambia in tempo zero.
+
+## Chi decide quanto resta fermo D
+
+Nessuno lo fissa con un numero: D cambia quando cambia il circuito che lo pilota. Ci sono tre casi tipici.
+
+- **D viene da un altro flip-flop dello stesso circuito.** È il caso più comune. Allo stesso fronte il flip-flop B memorizza il suo D e il flip-flop A, che sta prima, lancia un nuovo valore, che è proprio il D di B. Il nuovo valore arriva a B dopo $t_{CQ} + t_{logica,min}$, e questo tempo deve superare l'hold di B. Chi progetta, o lo strumento di sintesi, lo controlla per ogni percorso e, se un percorso è troppo veloce, aggiunge apposta dei buffer per rallentarlo. Per questo i flip-flop hanno hold piccolo o nullo: anche senza logica in mezzo, $t_{CQ}$ basta a tenere fermo il dato.
+- **D viene da un altro chip, con un protocollo.** Lo decidono il protocollo e il datasheet di chi trasmette. In SPI chi trasmette cambia il dato su un fronte e chi riceve lo legge sul fronte opposto, quindi il dato resta fermo circa mezzo periodo. In I²C la specifica fissa i tempi minimi. I datasheet dei microcontrollori danno questi tempi per le loro periferiche, e si controlla che siano compatibili con quelli del chip dall'altra parte.
+- **D è asincrono**: un pulsante, un sensore, un segnale con un altro clock. Nessuno può decidere quando cambia, quindi prima o poi cambierà dentro la finestra. Si accetta che a volte accada e si usa un sincronizzatore, come spiegato più sotto.
 
 ## Se la finestra non viene rispettata: la metastabilità
 
-Il caso peggiore è quando D cambia nell'istante esatto in cui X, alla chiusura della porta, vale proprio metà di $V_{DD}$. L'anello di invertitori ha due stati stabili (0 e 1) e un punto di equilibrio **instabile** in mezzo, come una pallina in cima a una cresta tra due valli. La retroazione amplifica lo scarto $\delta$ dalla metà in modo esponenziale:
+Il caso peggiore è quando D cambia nell'istante esatto in cui X, allo stacco della porta, vale proprio metà di $V_{DD}$. L'anello di invertitori ha due stati stabili (0 e 1) e un punto di equilibrio **instabile** in mezzo, come una pallina in cima a una cresta tra due valli. La retroazione amplifica lo scarto $\delta$ dalla metà in modo esponenziale:
 
 $$
 \delta(t) = \delta_0\,e^{t/\tau} \qquad\Rightarrow\qquad t_{res} = \tau\,\ln\frac{V_{DD}/2}{|\delta_0|}
