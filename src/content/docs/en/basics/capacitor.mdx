@@ -1,0 +1,94 @@
+---
+title: Capacitors
+description: What a capacitor is, how it stores charge and energy, what capacitance depends on, how it charges and discharges through a resistor and what capacitors are for in embedded circuits, with a 3D model of the plates, the field and the dielectric.
+segment: capacitors
+order: 4
+sim: true
+---
+import BasicsSim from '../../../../components/sims/BasicsSim.astro';
+
+A **capacitor** is made of two conductors, the **plates**, separated by an insulator, the **dielectric**. Applying a [voltage](../voltage/) between the plates, positive charge builds up on one and the same amount of negative charge on the other. The charge is proportional to the voltage:
+
+$$
+Q = C \cdot V
+$$
+
+The constant $C$ is the **capacitance**, measured in **farads** (F): a 1 F capacitor stores 1 coulomb for every volt. The farad is a huge unit: in circuits you find picofarads (pF, $10^{-12}$ F), nanofarads (nF) and microfarads (µF).
+
+## The capacitor up close
+
+In the model two facing plates charge through a resistor. Change the area, the spacing and the dielectric, and try charging and discharging it.
+
+<BasicsSim lang="en" kind="capacitor" />
+
+## How it charges
+
+No current flows through the dielectric: it is an insulator. When you connect the capacitor to a battery, the battery removes electrons from the plate connected to the positive terminal and pushes them onto the other. Current flows in the wires, but only **while the charge is changing**. Once the capacitor voltage has reached the battery voltage nothing pushes any more, and the current stops.
+
+The two charged plates create an **electric field** $E = V/d$ between them. The capacitor stays charged even if you disconnect the battery: the charges have no way back. That is why the large capacitors in power supplies can remain dangerous even with the circuit switched off.
+
+## What capacitance depends on
+
+For two flat parallel plates:
+
+$$
+C = \varepsilon_0 \cdot \varepsilon_r \cdot \frac{A}{d}
+$$
+
+- the plate **area** $A$: more room to store charge;
+- the **spacing** $d$: the closer the plates, the more the opposite charges attract each other and the more charge goes in for the same voltage;
+- the **dielectric**, through the **relative permittivity** $\varepsilon_r$. The insulator's molecules line up in the field (they *polarise*) and cancel part of it, so for the same voltage the plates can hold more charge. $\varepsilon_0 = 8.85 \cdot 10^{-12}$ F/m is the vacuum constant.
+
+| Dielectric | ε<sub>r</sub> roughly |
+| --- | --- |
+| Air, vacuum | 1 |
+| Polypropylene | 2.2 |
+| Paper | 3.5 – 4 |
+| Silicon oxide (SiO₂) | 3.9 |
+| Mica | 6 |
+| Tantalum oxide | 26 |
+| Barium titanate ceramics | hundreds to thousands |
+
+Bringing the plates too close has a limit: beyond a certain field the dielectric "breaks down" and conducts, ruining the capacitor. That is why every capacitor has a **maximum voltage**. The [MOS capacitor](../../components/mos-capacitor/), the heart of every transistor, is exactly a capacitor with a dielectric a few nanometres thick.
+
+## Charging and discharging through a resistor
+
+Connected to a battery through a resistor $R$, the capacitor does not charge instantly. At first the difference between battery and capacitor is large and the current is strong; as it charges the difference shrinks, and the current with it. The voltage follows an exponential curve:
+
+$$
+V_C(t) = V \cdot \left(1 - e^{-t/\tau}\right) \qquad \tau = R \cdot C
+$$
+
+The **time constant** $\tau$ says how slow the circuit is: after $1\tau$ the capacitor is at 63%, after $5\tau$ it is practically charged. Discharging follows the same law, the other way round: $V_C(t) = V_0 \cdot e^{-t/\tau}$.
+
+This curve is everywhere. The internal node of a flip-flop that has to charge before the clock edge is a small RC circuit, and that is where [setup time](../../components/setup-and-hold/) comes from. Every wire and every chip input has a little resistance and a little capacitance, and that is what makes signal edges non-instantaneous.
+
+## Energy
+
+A charged capacitor stores energy in the field between its plates:
+
+$$
+U = \frac{1}{2}\, C \cdot V^2
+$$
+
+It is little compared with a battery, but it can be given back in an instant. That is why capacitors are used when a lot of current is needed for a short time, as in a camera flash.
+
+## It lets changes through
+
+For a constant voltage, once charged, the capacitor acts like an open circuit: it **blocks direct current**. For a changing voltage instead it keeps charging and discharging, and lets current through: the faster the signal, the more easily it passes. That makes it useful for separating the changing part of a signal from the constant part and for building filters.
+
+In **parallel** capacitances add up, as if the plates got bigger; in **series** the total capacitance is smaller than each one:
+
+$$
+C_{parallel} = C_1 + C_2 \qquad\qquad \frac{1}{C_{series}} = \frac{1}{C_1} + \frac{1}{C_2}
+$$
+
+## Capacitors in embedded circuits
+
+- **Decoupling**: next to every power pin of a chip there is almost always a 100 nF capacitor. When transistors switch they demand current in very short pulses; the nearby capacitor supplies it at once, before it arrives from the distant power supply, and keeps the voltage steady.
+- **Bulk capacitors**, tens or hundreds of µF, at the input of power supplies, to cover slower variations.
+- **RC filters**: a resistor and a capacitor smooth out a push button's mechanical bounce (*debounce*) or the noise on an analogue input.
+- **Reset and timing circuits**: the slow charging of a capacitor holds a microcontroller in reset until the supply is stable.
+- **ADCs**: many analogue-to-digital converters charge a small internal capacitor with the voltage to be measured (*sample and hold*), and the source must be able to charge it in time.
+
+The most common types are **ceramic** (small, cheap, excellent for decoupling, but some lose much of their capacitance when biased), **electrolytic** (large capacitance, but polarised: fitted backwards they are ruined) and **tantalum** (compact and stable, also polarised).

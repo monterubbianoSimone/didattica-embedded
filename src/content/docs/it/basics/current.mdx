@@ -1,0 +1,75 @@
+---
+title: Corrente
+description: Cos'è la corrente elettrica, chi si muove davvero in un filo, perché gli elettroni vanno pianissimo ma il segnale arriva subito, come la corrente si divide nei circuiti e come si misura, con un modello 3D degli elettroni in un filo.
+segment: corrente
+order: 2
+sim: true
+---
+import BasicsSim from '../../../../components/sims/BasicsSim.astro';
+
+La **corrente** elettrica è la quantità di carica che attraversa una sezione di un conduttore in un secondo. Si misura in **ampere** (A): 1 A vuol dire che passa 1 coulomb ogni secondo, cioè circa $6{,}24 \cdot 10^{18}$ elettroni.
+
+$$
+I = \frac{Q}{t} \qquad 1\ \text{A} = 1\ \frac{\text{C}}{\text{s}}
+$$
+
+Se la [tensione](../tensione/) è il dislivello che spinge le cariche, la corrente è quante cariche scendono davvero ogni secondo. Ci può essere tensione senza corrente (un interruttore aperto), ma non corrente senza qualcosa che la spinga.
+
+## Dentro il filo
+
+Nel modello un tratto di filo di metallo è pieno di elettroni liberi. Cambia la corrente, il diametro e il metallo, e guarda quanto lentamente scivolano.
+
+<BasicsSim lang="it" kind="current" />
+
+## Chi si muove davvero
+
+Nei **metalli** a muoversi sono gli elettroni più esterni degli atomi. Nel legame metallico non appartengono a nessun atomo in particolare e formano una specie di "mare" di elettroni liberi (vedi [Atomi, elettroni e legami](../../componenti/atomi-e-legami/)). Nel rame ce n'è circa uno per atomo: $8{,}5 \cdot 10^{28}$ per metro cubo.
+
+Nei **semiconduttori** la corrente è portata sia da elettroni liberi sia da **lacune**, i posti vuoti lasciati dagli elettroni, che si comportano come cariche positive (vedi [Zona n e zona p](../../componenti/zona-n-e-zona-p/)). Nelle soluzioni e nelle batterie si muovono invece gli **ioni**.
+
+### Il verso convenzionale
+
+Per convenzione la corrente va dal polo **positivo** al polo **negativo**, cioè nel verso in cui si muoverebbero cariche positive. Questa scelta è stata fatta nel Settecento, prima di sapere che nei metalli si muovono gli elettroni, che sono negativi. Gli elettroni quindi vanno nel verso **opposto** alla corrente. Negli schemi e nei calcoli si usa sempre il verso convenzionale: i risultati sono identici, cambia solo il punto di vista.
+
+## Agitazione e deriva
+
+Gli elettroni liberi non stanno fermi nemmeno senza corrente: si agitano in tutte le direzioni a migliaia di chilometri al secondo, urtando continuamente il reticolo. In media però non vanno da nessuna parte. Quando una tensione crea un campo nel filo, a questo moto disordinato si aggiunge un piccolo scivolamento comune, la **velocità di deriva**:
+
+$$
+v_d = \frac{I}{n \cdot q \cdot A}
+$$
+
+dove $n$ è il numero di elettroni liberi per metro cubo, $q$ la carica dell'elettrone e $A$ la sezione del filo. Siccome $n$ è enorme, la deriva è minuscola: in un filo di rame da 1 mm² con 1 A di corrente gli elettroni avanzano di circa 0,07 mm al secondo, e per fare un metro ci metterebbero quasi quattro ore.
+
+## Il segnale invece è veloce
+
+Allora come fa una lampadina ad accendersi subito? Il filo è già pieno di elettroni da un capo all'altro. Quando chiudi l'interruttore non deve arrivare un elettrone dalla batteria: si propaga lungo il filo la **spinta del campo elettrico**, che mette in moto tutti gli elettroni quasi insieme. Come in un tubo già pieno d'acqua, l'acqua esce dal rubinetto appena apri, anche se ogni goccia si muove piano.
+
+Questa spinta viaggia a una frazione della velocità della luce. Su un circuito stampato in vetronite il segnale percorre circa 15 cm in un nanosecondo. A frequenze alte questo tempo conta: è uno dei motivi per cui i [tempi di setup e di hold](../../componenti/setup-e-hold/) vanno controllati anche sui collegamenti tra un chip e l'altro.
+
+## La corrente non si consuma
+
+La carica non si crea e non si distrugge. Quindi:
+
+- **in serie** la corrente è la stessa in ogni punto: quella che entra in una resistenza o in un LED è identica a quella che esce. Un componente consuma *energia*, non corrente;
+- **in un nodo**, dove si incontrano più fili, la corrente che entra è uguale a quella che esce. È la **legge di Kirchhoff delle correnti**:
+
+$$
+\sum I_{\text{entranti}} = \sum I_{\text{uscenti}} \qquad I = I_1 + I_2
+$$
+
+Quando la corrente si divide tra due rami in parallelo, ne passa di più dove la resistenza è più piccola: $I_1 / I_2 = R_2 / R_1$.
+
+## Densità di corrente e sezione dei fili
+
+Conta anche quanto è "affollato" il conduttore. La **densità di corrente** $J = I / A$ dice quanti ampere passano per ogni millimetro quadrato di sezione. Più è alta, più il filo si scalda, perché ogni elettrone urta il reticolo e gli cede energia (vedi [Resistenza](../resistenza/)). Per questo:
+
+- i cavi per correnti forti sono più grossi;
+- le piste dei circuiti stampati che portano l'alimentazione sono più larghe di quelle dei segnali;
+- i fusibili sono fili sottili fatti apposta per fondere quando la corrente supera un limite.
+
+## Misurare la corrente
+
+L'**amperometro** si mette **in serie**: bisogna interrompere il circuito e farci passare dentro la corrente. È il contrario del voltmetro, che si mette in parallelo tra due punti. Molti circuiti misurano la corrente con una piccola resistenza di precisione (uno **shunt**) e leggono la tensione ai suoi capi.
+
+Nei sistemi embedded la corrente assorbita decide la durata delle batterie. La capacità di una batteria si misura in **milliampere-ora** (mAh): una batteria da 2000 mAh può dare 2000 mA per un'ora, o 1 mA per 2000 ore. Un microcontrollore che consuma 10 mA mentre lavora e 5 µA quando dorme può durare giorni o anni a seconda di quanto tempo passa dormendo.

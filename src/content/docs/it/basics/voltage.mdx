@@ -1,0 +1,83 @@
+---
+title: Tensione
+description: Cos'è la tensione elettrica, perché si misura sempre tra due punti, cosa fa una batteria, come la tensione si divide tra le resistenze e quali tensioni si incontrano nei sistemi embedded, con un modello 3D in cui il potenziale diventa altezza.
+segment: tensione
+order: 1
+sim: true
+---
+import BasicsSim from '../../../../components/sims/BasicsSim.astro';
+
+La **tensione** (o differenza di potenziale) dice quanta energia guadagna o perde una carica elettrica quando passa da un punto a un altro. Si misura in **volt** (V): tra due punti c'è 1 V quando ogni coulomb di carica che va dall'uno all'altro scambia 1 joule di energia.
+
+$$
+V_{AB} = \frac{W}{Q} \qquad 1\ \text{V} = 1\ \frac{\text{J}}{\text{C}}
+$$
+
+Un buon modo di immaginarla è l'**altezza**. Ogni punto di un circuito ha un suo "livello" (il potenziale), e la tensione tra due punti è il dislivello tra loro. Le cariche positive "scendono" spontaneamente dal potenziale alto a quello basso, come una pallina in discesa. Una batteria è l'ascensore che le riporta in alto.
+
+## Il circuito come paesaggio
+
+Nel modello ogni filo è disegnato all'altezza del suo potenziale. Prova a spostare i puntali del voltmetro, a cambiare le resistenze e ad aprire l'interruttore: la tensione c'è anche quando la corrente non scorre.
+
+<BasicsSim lang="it" kind="voltage" />
+
+## Carica, campo e potenziale
+
+Tutto parte dalla **carica elettrica**. Protoni ed elettroni hanno cariche uguali e opposte, di $1{,}6 \cdot 10^{-19}$ coulomb (vedi [Atomi, elettroni e legami](../../componenti/atomi-e-legami/)). Cariche dello stesso segno si respingono, di segno opposto si attraggono.
+
+Intorno alle cariche c'è un **campo elettrico**: in ogni punto dello spazio indica con che forza, e in che direzione, verrebbe spinta una carica messa lì. Spostare una carica contro il campo costa energia, come sollevare un peso contro la gravità; lasciarla andare nel verso del campo restituisce energia.
+
+Il **potenziale** di un punto è proprio questa energia per unità di carica, misurata rispetto a un punto di riferimento. La tensione tra due punti è la differenza dei loro potenziali. Quando il campo è uniforme, per esempio tra due armature piatte, tensione e campo sono legati dalla distanza:
+
+$$
+E = \frac{V}{d}
+$$
+
+È per questo che anche pochi volt su uno strato isolante sottilissimo, come l'ossido di gate di un [transistor MOS](../../componenti/condensatore-mos/), producono campi enormi.
+
+## Sempre tra due punti
+
+Dire "questo punto è a 5 V" ha senso solo se si sa **rispetto a cosa**. Nei circuiti si sceglie un punto di riferimento, la **massa** (GND), e gli si assegna 0 V. Il potenziale di ogni altro punto è la tensione tra quel punto e la massa.
+
+Il voltmetro funziona allo stesso modo: ha due puntali e misura il potenziale del rosso meno quello del nero. Se scambi i puntali il numero cambia segno. Se li metti sullo stesso punto, o su due punti dello stesso filo, legge zero: un filo ideale non ha dislivello.
+
+## Cosa fa una batteria
+
+Una batteria (o un alimentatore) è un **generatore**: con una reazione chimica separa le cariche e mantiene un polo a potenziale più alto dell'altro. Ogni carica che la attraversa dal polo negativo a quello positivo riceve energia, e la spende poi nel resto del circuito.
+
+La tensione di una batteria non dipende da cosa c'è collegato, almeno finché la corrente non è troppo grande: una pila AA dà circa 1,5 V sia che alimenti un orologio sia una torcia. Quello che cambia è la corrente, e quindi quanto in fretta la pila si scarica.
+
+## Sulle resistenze la tensione cade
+
+Nel circuito le cariche "scendono" attraverso le resistenze. Su ogni resistenza c'è una **caduta di tensione** proporzionale alla corrente ($V = R \cdot I$, vedi [Resistenza](../resistenza/)). Facendo il giro completo del circuito si torna al punto di partenza, quindi le salite e le discese si compensano esattamente. È la **legge di Kirchhoff delle tensioni**:
+
+$$
+\sum V_{\text{generatori}} = \sum V_{\text{cadute}}
+$$
+
+Con l'interruttore aperto la corrente è zero, quindi anche le cadute sulle resistenze sono zero: tutta la tensione della batteria si ritrova ai capi dell'interruttore. È un'esperienza che capita spesso: un contatto aperto o una saldatura rotta "vedono" l'intera tensione di alimentazione.
+
+## Il partitore di tensione
+
+Due resistenze in serie dividono la tensione in proporzione ai loro valori. La tensione nel punto in mezzo è:
+
+$$
+V_C = V_{bat} \cdot \frac{R_2}{R_1 + R_2}
+$$
+
+Il partitore è dappertutto nell'elettronica embedded:
+
+- **misurare una tensione troppo alta per l'ADC**: per leggere una batteria da 12 V con un ingresso che arriva a 3,3 V si usa un partitore che la riduce di circa quattro volte;
+- **leggere sensori resistivi**: una fotoresistenza o un termistore al posto di $R_2$ fanno cambiare $V_C$ con la luce o la temperatura;
+- **adattare livelli logici** lenti, per esempio da 5 V a 3,3 V.
+
+Il partitore funziona bene solo se chi legge $V_C$ assorbe pochissima corrente rispetto a quella che scorre nelle due resistenze. Se il carico è pesante, la tensione in mezzo cala.
+
+## Le tensioni nei sistemi embedded
+
+- **5 V**: la tensione della porta USB e di molte schede storiche.
+- **3,3 V**: la tensione di alimentazione più comune per microcontrollori e sensori moderni.
+- **1,8 V, 1,2 V e meno**: alimentazioni interne dei processori, dove transistor piccolissimi non sopportano tensioni più alte.
+- **Livelli logici**: un ingresso digitale legge 1 sopra una certa soglia e 0 sotto un'altra. In mezzo il valore non è garantito.
+
+Sui datasheet c'è sempre una tabella di **valori massimi assoluti**: superarli, anche per poco, può forare gli ossidi isolanti dei transistor e rovinare il componente per sempre.

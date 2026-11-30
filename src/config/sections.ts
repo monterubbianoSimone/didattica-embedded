@@ -14,6 +14,15 @@ export interface Section {
 
 export const sections: Section[] = [
   {
+    key: 'basics',
+    slug: { it: 'fondamenti', en: 'basics' },
+    title: { it: 'Fondamenti', en: 'Basics' },
+    description: {
+      it: "Le grandezze di base dell'elettrotecnica: tensione, corrente, resistenza e condensatori, con modelli 3D da esplorare.",
+      en: 'The basic quantities of electrical engineering: voltage, current, resistance and capacitors, with 3D models to explore.',
+    },
+  },
+  {
     key: 'components',
     slug: { it: 'componenti', en: 'components' },
     title: { it: 'Componenti', en: 'Components' },

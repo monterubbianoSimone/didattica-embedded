@@ -1,0 +1,98 @@
+---
+title: Resistance
+description: What electrical resistance is, Ohm's law, where resistance comes from inside a conductor, how it depends on material, shape and temperature, dissipated power and how resistors are used in embedded circuits, with a 3D model of electrons colliding with the lattice.
+segment: resistance
+order: 3
+sim: true
+---
+import BasicsSim from '../../../../components/sims/BasicsSim.astro';
+
+**Resistance** tells how much a component opposes the flow of current: how much [voltage](../voltage/) is needed to push a given [current](../current/) through it. It is measured in **ohms** (Ω): a component has 1 Ω when 1 V across it lets 1 A through.
+
+$$
+R = \frac{V}{I} \qquad\Longleftrightarrow\qquad V = R \cdot I \qquad\Longleftrightarrow\qquad I = \frac{V}{R}
+$$
+
+For many materials, at constant temperature, the resistance does not depend on the voltage: doubling the voltage doubles the current. That is **Ohm's law**, and components that follow it are called *ohmic*. Not all are: in a [diode](../../components/diode/), for example, current grows exponentially with voltage.
+
+## Inside the conductor
+
+In the model free electrons are pushed by the voltage but keep colliding with the lattice ions. Change the material, length, cross-section and temperature, and watch how the collisions change.
+
+<BasicsSim lang="en" kind="resistance" />
+
+## Where resistance comes from
+
+With nothing in the way, an electron pushed by an electric field would keep accelerating. In a solid, instead, after a very short distance it hits something and starts again in a random direction. The obstacles are:
+
+- **lattice vibrations**: the ions are not still, they oscillate around their positions, and the hotter it is the more they oscillate;
+- **impurities** and crystal defects, i.e. foreign atoms or empty sites.
+
+At every collision the electron loses the speed it had gained and hands its energy to the lattice, which heats up. The result is a constant average speed, proportional to the field: that is why current is proportional to voltage.
+
+## Material and shape
+
+The resistance of a piece of conductor depends on three things:
+
+$$
+R = \rho \cdot \frac{L}{A}
+$$
+
+- the **length** $L$: a wire twice as long makes twice as many collisions, and the resistance doubles;
+- the **cross-section** $A$: a wire with twice the cross-section has twice as many side-by-side "paths", and the resistance halves;
+- the **resistivity** $\rho$, which depends only on the material and the temperature.
+
+| Material | Resistivity at 20 °C (Ω·m) |
+| --- | --- |
+| Silver | 1.6·10⁻⁸ |
+| Copper | 1.7·10⁻⁸ |
+| Aluminium | 2.7·10⁻⁸ |
+| Iron | 9.7·10⁻⁸ |
+| Nickel-chrome | 1.1·10⁻⁶ |
+| Carbon (graphite) | about 3.5·10⁻⁵ |
+| Pure silicon | about 2.3·10³ |
+| Glass | 10¹⁰ – 10¹⁴ |
+
+The table spans more than twenty orders of magnitude: between copper and glass there is the same difference as between a grain of sand and the Sun. Pure silicon sits in the middle, and that is exactly what makes it useful: doping can change its resistivity by many orders of magnitude (see [n-type and p-type regions](../../components/n-and-p-regions/)).
+
+## Temperature
+
+In metals resistivity grows with temperature, because the lattice vibrates more and collisions increase. For moderate changes the growth is almost linear:
+
+$$
+\rho(T) = \rho_{20} \cdot \big(1 + \alpha\,(T - 20\ °\text{C})\big)
+$$
+
+For copper $\alpha$ is about 0.0039 per degree: 100 °C more raises the resistance by almost 40%. This effect is used to measure temperature:
+
+- **PT100** sensors are platinum resistors worth 100 Ω at 0 °C that change very precisely with temperature;
+- **NTC thermistors**, made of semiconducting oxides, do the opposite: their resistance drops, a lot, when they heat up.
+
+Alloys like nickel-chrome have a very small $\alpha$ instead, and are used where resistance must stay stable.
+
+## Power and heat
+
+The energy electrons hand over in collisions turns into heat. The power dissipated by a resistance is:
+
+$$
+P = V \cdot I = R \cdot I^2 = \frac{V^2}{R}
+$$
+
+Every resistor has a **maximum power**: the most common through-hole resistors are rated ¼ W or ⅛ W, small SMD ones as low as 1/16 W. Exceeding it means overheating them, shifting their value or burning them out. The same effect, on purpose, makes toasters, heaters and fuses work.
+
+## Series and parallel
+
+In **series** current goes through the resistances one after another, and the resistances add up. In **parallel** current splits between several paths, and the total resistance is smaller than each one:
+
+$$
+R_{series} = R_1 + R_2 \qquad\qquad \frac{1}{R_{parallel}} = \frac{1}{R_1} + \frac{1}{R_2}
+$$
+
+## Resistors in embedded circuits
+
+- **Limiting LED current**: with a 5 V supply, an LED wanting about 2 V and 20 mA needs $R = (5 - 2) / 0.02 = 150\ Ω$.
+- **Pull-up and pull-down**: a digital input left unconnected "floats" and reads random values. A resistor of a few kΩ to the supply (pull-up) or to ground (pull-down) gives it a safe value when nothing drives it. The I²C bus, for example, works precisely with two pull-up resistors.
+- **Voltage dividers**, to measure high voltages or read sensors (see [Voltage](../voltage/)).
+- **Shunts** to measure current.
+
+Resistor values are not arbitrary: they follow standard series. The **E12 series** has 12 values per decade (10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82 and their multiples). On through-hole resistors the value is shown with the **colour code**: two bands for the digits, one for the power of ten and one for the tolerance. In the simulator's "In the circuit" view the code of the nearest value appears.

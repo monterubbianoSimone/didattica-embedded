@@ -1,0 +1,75 @@
+---
+title: Current
+description: What electric current is, who really moves in a wire, why electrons crawl but the signal arrives at once, how current splits in circuits and how it is measured, with a 3D model of the electrons in a wire.
+segment: current
+order: 2
+sim: true
+---
+import BasicsSim from '../../../../components/sims/BasicsSim.astro';
+
+Electric **current** is the amount of charge crossing a section of a conductor in one second. It is measured in **amperes** (A): 1 A means 1 coulomb passes every second, i.e. about $6.24 \cdot 10^{18}$ electrons.
+
+$$
+I = \frac{Q}{t} \qquad 1\ \text{A} = 1\ \frac{\text{C}}{\text{s}}
+$$
+
+If [voltage](../voltage/) is the height difference that pushes the charges, current is how many charges actually go down every second. There can be voltage without current (an open switch), but no current without something pushing it.
+
+## Inside the wire
+
+In the model a stretch of metal wire is full of free electrons. Change the current, the diameter and the metal, and watch how slowly they slide.
+
+<BasicsSim lang="en" kind="current" />
+
+## Who really moves
+
+In **metals** the moving charges are the outermost electrons of the atoms. In the metallic bond they belong to no atom in particular and form a kind of "sea" of free electrons (see [Atoms, electrons and bonds](../../components/atoms-and-bonds/)). In copper there is about one per atom: $8.5 \cdot 10^{28}$ per cubic metre.
+
+In **semiconductors** current is carried both by free electrons and by **holes**, the empty places left by electrons, which behave like positive charges (see [n-type and p-type regions](../../components/n-and-p-regions/)). In solutions and batteries it is **ions** that move.
+
+### Conventional direction
+
+By convention current flows from the **positive** to the **negative** terminal, i.e. in the direction positive charges would move. This choice was made in the eighteenth century, before anyone knew that in metals it is electrons, which are negative, that move. Electrons therefore travel in the **opposite** direction to the current. Schematics and calculations always use the conventional direction: the results are identical, only the point of view changes.
+
+## Jiggling and drift
+
+Free electrons do not sit still even without current: they jiggle in every direction at thousands of kilometres per second, continuously colliding with the lattice. On average, though, they go nowhere. When a voltage creates a field in the wire, a small common sliding motion adds to this disordered motion: the **drift velocity**:
+
+$$
+v_d = \frac{I}{n \cdot q \cdot A}
+$$
+
+where $n$ is the number of free electrons per cubic metre, $q$ the electron charge and $A$ the cross-section of the wire. Since $n$ is enormous, the drift is tiny: in a 1 mm² copper wire carrying 1 A the electrons advance about 0.07 mm per second, and would take almost four hours to travel one metre.
+
+## The signal, on the other hand, is fast
+
+So how does a lamp light up at once? The wire is already full of electrons from end to end. When you close the switch no electron has to arrive from the battery: what travels along the wire is the **push of the electric field**, which sets all the electrons moving almost together. As in a pipe already full of water, water comes out of the tap as soon as you open it, even though each drop moves slowly.
+
+This push travels at a fraction of the speed of light. On a fibreglass circuit board the signal covers about 15 cm per nanosecond. At high frequencies this time matters: it is one reason why [setup and hold times](../../components/setup-and-hold/) must also be checked on the connections between one chip and another.
+
+## Current is not used up
+
+Charge is neither created nor destroyed. Therefore:
+
+- **in series** the current is the same at every point: what goes into a resistor or an LED is identical to what comes out. A component uses up *energy*, not current;
+- **at a node**, where several wires meet, the current going in equals the current coming out. That is **Kirchhoff's current law**:
+
+$$
+\sum I_{\text{in}} = \sum I_{\text{out}} \qquad I = I_1 + I_2
+$$
+
+When current splits between two branches in parallel, more of it goes where the resistance is smaller: $I_1 / I_2 = R_2 / R_1$.
+
+## Current density and wire size
+
+How "crowded" the conductor is also matters. **Current density** $J = I / A$ says how many amperes flow through each square millimetre of cross-section. The higher it is, the more the wire heats up, because every electron collides with the lattice and hands it energy (see [Resistance](../resistance/)). That is why:
+
+- cables for high currents are thicker;
+- power traces on circuit boards are wider than signal traces;
+- fuses are thin wires made on purpose to melt when the current exceeds a limit.
+
+## Measuring current
+
+The **ammeter** goes **in series**: you have to break the circuit and make the current flow through it. It is the opposite of the voltmeter, which goes in parallel between two points. Many circuits measure current with a small precision resistor (a **shunt**) and read the voltage across it.
+
+In embedded systems the current drawn decides battery life. Battery capacity is measured in **milliamp-hours** (mAh): a 2000 mAh battery can deliver 2000 mA for an hour, or 1 mA for 2000 hours. A microcontroller drawing 10 mA while working and 5 µA while asleep can last days or years depending on how much time it spends asleep.

@@ -1,0 +1,98 @@
+---
+title: Resistenza
+description: Cos'è la resistenza elettrica, la legge di Ohm, da dove nasce la resistenza dentro un conduttore, come dipende da materiale, geometria e temperatura, la potenza dissipata e l'uso dei resistori nei circuiti embedded, con un modello 3D degli urti tra elettroni e reticolo.
+segment: resistenza
+order: 3
+sim: true
+---
+import BasicsSim from '../../../../components/sims/BasicsSim.astro';
+
+La **resistenza** dice quanto un componente si oppone al passaggio della corrente: quanta [tensione](../tensione/) serve per farci passare una certa [corrente](../corrente/). Si misura in **ohm** (Ω): un componente ha 1 Ω quando con 1 V ai capi lascia passare 1 A.
+
+$$
+R = \frac{V}{I} \qquad\Longleftrightarrow\qquad V = R \cdot I \qquad\Longleftrightarrow\qquad I = \frac{V}{R}
+$$
+
+Per molti materiali, a temperatura costante, la resistenza non dipende dalla tensione: raddoppiando la tensione raddoppia la corrente. È la **legge di Ohm**, e i componenti che la seguono si dicono *ohmici*. Non tutti lo sono: in un [diodo](../../componenti/diodo/), per esempio, la corrente cresce in modo esponenziale con la tensione.
+
+## Dentro il conduttore
+
+Nel modello gli elettroni liberi vengono spinti dalla tensione ma urtano continuamente gli ioni del reticolo. Cambia materiale, lunghezza, sezione e temperatura, e guarda come cambiano gli urti.
+
+<BasicsSim lang="it" kind="resistance" />
+
+## Da dove viene la resistenza
+
+Senza ostacoli, un elettrone spinto da un campo elettrico accelererebbe sempre di più. In un solido invece, dopo un tratto brevissimo, urta qualcosa e riparte in una direzione casuale. Gli ostacoli sono:
+
+- le **vibrazioni del reticolo**: gli ioni non stanno fermi, oscillano intorno alla loro posizione, e più è caldo più oscillano;
+- le **impurezze** e i difetti del cristallo, cioè atomi estranei o posti vuoti.
+
+A ogni urto l'elettrone perde la velocità guadagnata e cede la sua energia al reticolo, che si scalda. Il risultato è una velocità media costante, proporzionale al campo: per questo la corrente è proporzionale alla tensione.
+
+## Materiale e geometria
+
+La resistenza di un pezzo di conduttore dipende da tre cose:
+
+$$
+R = \rho \cdot \frac{L}{A}
+$$
+
+- la **lunghezza** $L$: un filo lungo il doppio fa fare il doppio degli urti, e la resistenza raddoppia;
+- la **sezione** $A$: un filo con sezione doppia ha il doppio delle "strade" affiancate, e la resistenza si dimezza;
+- la **resistività** $\rho$, che dipende solo dal materiale e dalla temperatura.
+
+| Materiale | Resistività a 20 °C (Ω·m) |
+| --- | --- |
+| Argento | 1,6·10⁻⁸ |
+| Rame | 1,7·10⁻⁸ |
+| Alluminio | 2,7·10⁻⁸ |
+| Ferro | 9,7·10⁻⁸ |
+| Nichel-cromo | 1,1·10⁻⁶ |
+| Carbonio (grafite) | circa 3,5·10⁻⁵ |
+| Silicio puro | circa 2,3·10³ |
+| Vetro | 10¹⁰ – 10¹⁴ |
+
+La tabella copre più di venti ordini di grandezza: tra il rame e il vetro c'è la stessa differenza che passa tra un granello di sabbia e il Sole. Il silicio puro sta in mezzo, ed è proprio questo che lo rende utile: drogandolo si può cambiare la sua resistività di molti ordini di grandezza (vedi [Zona n e zona p](../../componenti/zona-n-e-zona-p/)).
+
+## Temperatura
+
+Nei metalli la resistività cresce con la temperatura, perché il reticolo vibra di più e gli urti aumentano. Per variazioni non troppo grandi la crescita è quasi lineare:
+
+$$
+\rho(T) = \rho_{20} \cdot \big(1 + \alpha\,(T - 20\ °\text{C})\big)
+$$
+
+Per il rame $\alpha$ vale circa 0,0039 per grado: 100 °C in più aumentano la resistenza di quasi il 40%. Questo effetto si sfrutta per misurare la temperatura:
+
+- i sensori **PT100** sono resistenze di platino che valgono 100 Ω a 0 °C e cambiano in modo molto preciso con la temperatura;
+- i **termistori NTC**, fatti di ossidi semiconduttori, fanno il contrario: la loro resistenza cala, e molto, quando si scaldano.
+
+Leghe come il nichel-cromo hanno invece un $\alpha$ piccolissimo, e si usano dove la resistenza deve restare stabile.
+
+## Potenza e calore
+
+L'energia che gli elettroni cedono negli urti diventa calore. La potenza dissipata da una resistenza è:
+
+$$
+P = V \cdot I = R \cdot I^2 = \frac{V^2}{R}
+$$
+
+Ogni resistore ha una **potenza massima**: i resistori più comuni nei circuiti sono da ¼ W o da ⅛ W, quelli in formato SMD piccolo anche da 1/16 W. Superarla vuol dire scaldarli troppo, cambiare il loro valore o bruciarli. Lo stesso effetto, voluto, fa funzionare tostapane, stufette e fusibili.
+
+## Serie e parallelo
+
+In **serie** la corrente attraversa le resistenze una dopo l'altra, e le resistenze si sommano. In **parallelo** la corrente si divide tra più strade, e la resistenza totale è più piccola di ciascuna:
+
+$$
+R_{serie} = R_1 + R_2 \qquad\qquad \frac{1}{R_{parallelo}} = \frac{1}{R_1} + \frac{1}{R_2}
+$$
+
+## I resistori nei circuiti embedded
+
+- **Limitare la corrente di un LED**: con 5 V di alimentazione, un LED che vuole circa 2 V e 20 mA ha bisogno di $R = (5 - 2) / 0{,}02 = 150\ Ω$.
+- **Pull-up e pull-down**: un ingresso digitale lasciato scollegato "galleggia" e legge valori casuali. Una resistenza di qualche kΩ verso l'alimentazione (pull-up) o verso massa (pull-down) gli dà un valore sicuro quando nessuno lo pilota. Il bus I²C, per esempio, funziona proprio con due resistenze di pull-up.
+- **Partitori di tensione**, per misurare tensioni alte o leggere sensori (vedi [Tensione](../tensione/)).
+- **Shunt** per misurare la corrente.
+
+I valori dei resistori non sono qualsiasi: seguono delle serie standard. La **serie E12** ha 12 valori per decade (10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82 e i loro multipli). Sui resistori a foro passante il valore è scritto con il **codice colori**: due bande per le cifre, una per la potenza di dieci e una per la tolleranza. Nella vista "Nel circuito" del simulatore compare il codice del valore più vicino.

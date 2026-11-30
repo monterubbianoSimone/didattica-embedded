@@ -1,0 +1,83 @@
+---
+title: Voltage
+description: What electric voltage is, why it is always measured between two points, what a battery does, how voltage splits across resistors and which voltages you meet in embedded systems, with a 3D model in which potential becomes height.
+segment: voltage
+order: 1
+sim: true
+---
+import BasicsSim from '../../../../components/sims/BasicsSim.astro';
+
+**Voltage** (or potential difference) tells how much energy an electric charge gains or loses when it moves from one point to another. It is measured in **volts** (V): there is 1 V between two points when every coulomb of charge going from one to the other exchanges 1 joule of energy.
+
+$$
+V_{AB} = \frac{W}{Q} \qquad 1\ \text{V} = 1\ \frac{\text{J}}{\text{C}}
+$$
+
+A good way to picture it is **height**. Every point of a circuit has its own "level" (the potential), and the voltage between two points is the height difference between them. Positive charges spontaneously "roll down" from high potential to low potential, like a ball going downhill. A battery is the lift that takes them back up.
+
+## The circuit as a landscape
+
+In the model every wire is drawn at the height of its potential. Try moving the voltmeter probes, changing the resistors and opening the switch: the voltage is there even when no current flows.
+
+<BasicsSim lang="en" kind="voltage" />
+
+## Charge, field and potential
+
+Everything starts from **electric charge**. Protons and electrons have equal and opposite charges, of $1.6 \cdot 10^{-19}$ coulombs (see [Atoms, electrons and bonds](../../components/atoms-and-bonds/)). Charges of the same sign repel, opposite signs attract.
+
+Around charges there is an **electric field**: at every point in space it tells how hard, and in which direction, a charge placed there would be pushed. Moving a charge against the field costs energy, like lifting a weight against gravity; letting it go along the field gives energy back.
+
+The **potential** of a point is exactly this energy per unit charge, measured relative to a reference point. The voltage between two points is the difference of their potentials. When the field is uniform, for example between two flat plates, voltage and field are linked by the distance:
+
+$$
+E = \frac{V}{d}
+$$
+
+That is why even a few volts across a very thin insulating layer, like the gate oxide of a [MOS transistor](../../components/mos-capacitor/), produce huge fields.
+
+## Always between two points
+
+Saying "this point is at 5 V" only makes sense if you know **relative to what**. In circuits a reference point is chosen, **ground** (GND), and given 0 V. The potential of every other point is the voltage between that point and ground.
+
+The voltmeter works the same way: it has two probes and measures the potential of the red one minus that of the black one. Swap the probes and the number changes sign. Put them on the same point, or on two points of the same wire, and it reads zero: an ideal wire has no height difference.
+
+## What a battery does
+
+A battery (or a power supply) is a **source**: through a chemical reaction it separates charges and keeps one terminal at a higher potential than the other. Every charge going through it from the negative to the positive terminal receives energy, which it then spends in the rest of the circuit.
+
+A battery's voltage does not depend on what is connected to it, at least as long as the current is not too large: an AA cell gives about 1.5 V whether it powers a clock or a torch. What changes is the current, and therefore how fast the cell runs down.
+
+## Voltage drops across resistors
+
+In the circuit the charges "go down" through the resistors. Across every resistor there is a **voltage drop** proportional to the current ($V = R \cdot I$, see [Resistance](../resistance/)). Going all the way round the circuit you get back to the starting point, so the rises and the drops balance exactly. That is **Kirchhoff's voltage law**:
+
+$$
+\sum V_{\text{sources}} = \sum V_{\text{drops}}
+$$
+
+With the switch open the current is zero, so the drops across the resistors are zero too: the whole battery voltage ends up across the switch. It happens often in practice: an open contact or a broken solder joint "sees" the entire supply voltage.
+
+## The voltage divider
+
+Two resistors in series divide the voltage in proportion to their values. The voltage at the point in between is:
+
+$$
+V_C = V_{bat} \cdot \frac{R_2}{R_1 + R_2}
+$$
+
+The divider is everywhere in embedded electronics:
+
+- **measuring a voltage too high for the ADC**: to read a 12 V battery with an input that goes up to 3.3 V you use a divider that scales it down about four times;
+- **reading resistive sensors**: a light-dependent resistor or a thermistor in place of $R_2$ makes $V_C$ change with light or temperature;
+- **adapting slow logic levels**, for example from 5 V to 3.3 V.
+
+The divider only works well if whatever reads $V_C$ draws very little current compared with the current flowing through the two resistors. With a heavy load, the voltage in the middle drops.
+
+## Voltages in embedded systems
+
+- **5 V**: the USB port voltage and that of many classic boards.
+- **3.3 V**: the most common supply voltage for modern microcontrollers and sensors.
+- **1.8 V, 1.2 V and below**: internal supplies of processors, where tiny transistors cannot withstand higher voltages.
+- **Logic levels**: a digital input reads 1 above a certain threshold and 0 below another. In between the value is not guaranteed.
+
+Datasheets always include a table of **absolute maximum ratings**: exceeding them, even slightly, can punch through the transistors' insulating oxides and ruin the part for good.

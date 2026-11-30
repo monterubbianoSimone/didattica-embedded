@@ -38,6 +38,7 @@ src/
     core/                   codice comune: fisica, formattazione numeri, 3D, grafici SVG, controlli
     bonds/                  atomo a gusci, legame covalente, cristallo e bande
     timing/                 flip-flop: setup, hold, metastabilità, percorso tra registri
+    basics/                 fondamenti: tensione, corrente, resistenza, condensatore (cornice e grafici comuni)
     lattice/                reticolo cristallino: drogaggio, elettroni liberi e lacune
     diode/                  diodo a giunzione pn
     mosfet/                 simulatore NMOS/PMOS (logica + testi IT/EN)
@@ -90,7 +91,7 @@ import MosfetSim from '../../../../components/sims/MosfetSim.astro';
 <MosfetSim type="n" lang="it" />
 ```
 
-Disponibili: `BondsSim` (atomo, legame, cristallo: `tab="atom"`, `"bond"` o `"crystal"`), `LatticeSim` (reticolo, `type={0}` intrinseco, `{1}` tipo n, `{2}` tipo p), `DiodeSim`, `MoscapSim`, `MosfetSim` (`type="n"` o `"p"`), `TimingSim` (dentro il flip-flop), `SetupHoldSteps` (disegno a fasi, `kind="setup"` o `"hold"`) e `TimingPathSim` (percorso tra due flip-flop). Ogni simulatore carica three.js solo nelle pagine che lo usano, e si ferma quando non è visibile sullo schermo.
+Disponibili: `BondsSim` (atomo, legame, cristallo: `tab="atom"`, `"bond"` o `"crystal"`), `LatticeSim` (reticolo, `type={0}` intrinseco, `{1}` tipo n, `{2}` tipo p), `DiodeSim`, `MoscapSim`, `MosfetSim` (`type="n"` o `"p"`), `BasicsSim` (fondamenti, `kind="voltage"`, `"current"`, `"resistance"` o `"capacitor"`), `TimingSim` (dentro il flip-flop), `SetupHoldSteps` (disegno a fasi, `kind="setup"` o `"hold"`) e `TimingPathSim` (percorso tra due flip-flop). Ogni simulatore carica three.js solo nelle pagine che lo usano, e si ferma quando non è visibile sullo schermo.
 
 ### Scriverne uno nuovo
 

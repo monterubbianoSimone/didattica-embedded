@@ -1,0 +1,63 @@
+---
+/**
+ * Simulatori dei fondamenti (tensione, corrente, resistenza, condensatore).
+ * Uso in MDX:  <BasicsSim lang="it" kind="voltage" />
+ */
+import type { Lang } from '../../i18n';
+import { frameStringsOf, type BasicsKind } from '../../sims/basics/index';
+import { common } from '../../sims/basics/frame';
+import '../../styles/sim.css';
+
+interface Props { lang: Lang; kind: BasicsKind }
+const { lang, kind } = Astro.props;
+const S = frameStringsOf(kind, lang);
+const C = common(lang);
+---
+<div class="sim bsim" id={`sim-${kind}`} data-sim="basics" data-kind={kind} data-lang={lang} data-pagefind-ignore>
+  <div class="sim-main">
+    <section>
+      <div class="tabs" role="tablist">
+        {S.tabs.map((t, i) => <button role="tab" data-tab={i} aria-selected={i === 0 ? 'true' : 'false'}>{t}</button>)}
+        <span class="sp"></span>
+        <button class="btn" data-r="rv">{C.center}</button>
+      </div>
+      <div class="stage" data-r="stage">
+        <canvas data-r="cv"></canvas>
+        <svg data-r="sv" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" style="display:none"></svg>
+        <div class="badge" data-r="badge"></div>
+      </div>
+      <p class="cap" data-r="cap"></p>
+      <div class="legend">{S.legend.map((a) => <span><i style={`background:${a[0]}`}></i>{a[1]}</span>)}</div>
+    </section>
+    <aside class="panel">
+      <div>
+        <div class="sub" set:html={S.bigLabel} />
+        <div class="big" data-r="big"></div>
+      </div>
+      <div class="kv" data-r="kv"></div>
+      <div data-r="msl" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div data-r="ex" style="display:flex;flex-direction:column;gap:14px"></div>
+    </aside>
+  </div>
+  <div class="expl">
+    <div><h3 data-r="eh"></h3><div data-r="et"></div></div>
+    <div><div class="formula"><div class="sub">{C.eqTitle}</div><code data-r="ef"></code></div></div>
+  </div>
+  <div class="charts">
+    <div><h3 set:html={S.c1[0]} /><div class="fig"><svg data-r="c1"></svg></div><p class="cap" set:html={S.c1[1]} /></div>
+    <div><h3 set:html={S.c2[0]} /><div class="fig"><svg data-r="c2"></svg></div><p class="cap" set:html={S.c2[1]} /></div>
+  </div>
+  <div>
+    <h3>{S.paramsTitle}</h3>
+    <div class="params" data-r="psl"></div>
+    <div class="row" style="margin-top:16px;max-width:360px"><button class="btn" data-r="rst">{C.reset}</button></div>
+  </div>
+</div>
+<style is:global>
+  .sim.bsim .stage svg text { font-size: 22px; }
+  .sim.bsim .seg .btn { padding-left: 6px; padding-right: 6px; }
+</style>
+<script>
+  import { initBasics } from '../../sims/basics/init';
+  document.querySelectorAll<HTMLElement>('[data-sim="basics"]').forEach((el) => initBasics(el));
+</script>

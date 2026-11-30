@@ -1,0 +1,94 @@
+---
+title: Condensatori
+description: Cos'è un condensatore, come immagazzina carica ed energia, da cosa dipende la capacità, come si carica e si scarica attraverso una resistenza e a cosa servono i condensatori nei circuiti embedded, con un modello 3D delle armature, del campo e del dielettrico.
+segment: condensatori
+order: 4
+sim: true
+---
+import BasicsSim from '../../../../components/sims/BasicsSim.astro';
+
+Un **condensatore** è fatto di due conduttori, le **armature**, separati da un isolante, il **dielettrico**. Applicando una [tensione](../tensione/) tra le armature, su una si accumula carica positiva e sull'altra la stessa quantità di carica negativa. La carica è proporzionale alla tensione:
+
+$$
+Q = C \cdot V
+$$
+
+La costante $C$ è la **capacità**, e si misura in **farad** (F): un condensatore da 1 F accumula 1 coulomb per ogni volt. Il farad è un'unità enorme: nei circuiti si trovano picofarad (pF, $10^{-12}$ F), nanofarad (nF) e microfarad (µF).
+
+## Il condensatore da vicino
+
+Nel modello due armature affacciate si caricano attraverso una resistenza. Cambia area, distanza e dielettrico, e prova a caricarlo e scaricarlo.
+
+<BasicsSim lang="it" kind="capacitor" />
+
+## Come si carica
+
+Attraverso il dielettrico non passa corrente: è un isolante. Quando colleghi il condensatore a una batteria, la batteria toglie elettroni dall'armatura collegata al polo positivo e li spinge sull'altra. Nei fili scorre corrente, ma solo **mentre la carica cambia**. Quando la tensione del condensatore ha raggiunto quella della batteria non c'è più niente che spinga, e la corrente si ferma.
+
+Le due armature cariche creano tra loro un **campo elettrico** $E = V/d$. Il condensatore resta carico anche se lo stacchi dalla batteria: le cariche non hanno strade per tornare indietro. Per questo i condensatori grandi degli alimentatori possono restare pericolosi anche a circuito spento.
+
+## Da cosa dipende la capacità
+
+Per due armature piane e parallele:
+
+$$
+C = \varepsilon_0 \cdot \varepsilon_r \cdot \frac{A}{d}
+$$
+
+- l'**area** $A$ delle armature: più spazio per accumulare carica;
+- la **distanza** $d$: più le armature sono vicine, più si attraggono le cariche opposte e più carica entra con la stessa tensione;
+- il **dielettrico**, attraverso la **costante dielettrica relativa** $\varepsilon_r$. Le molecole dell'isolante si orientano nel campo (si *polarizzano*) e ne compensano una parte, così con la stessa tensione le armature possono tenere più carica. $\varepsilon_0 = 8{,}85 \cdot 10^{-12}$ F/m è la costante del vuoto.
+
+| Dielettrico | ε<sub>r</sub> circa |
+| --- | --- |
+| Aria, vuoto | 1 |
+| Polipropilene | 2,2 |
+| Carta | 3,5 – 4 |
+| Ossido di silicio (SiO₂) | 3,9 |
+| Mica | 6 |
+| Ossido di tantalio | 26 |
+| Ceramiche al titanato di bario | da centinaia a migliaia |
+
+Avvicinare troppo le armature ha un limite: oltre un certo campo il dielettrico "si fora" e conduce, rovinando il condensatore. Per questo ogni condensatore ha una **tensione massima**. Il [condensatore MOS](../../componenti/condensatore-mos/), che è il cuore di ogni transistor, è proprio un condensatore con un dielettrico di pochi nanometri.
+
+## Carica e scarica attraverso una resistenza
+
+Collegato a una batteria attraverso una resistenza $R$, il condensatore non si carica di colpo. All'inizio la differenza tra batteria e condensatore è grande e la corrente è forte; man mano che si carica la differenza cala, e con lei la corrente. La tensione segue una curva esponenziale:
+
+$$
+V_C(t) = V \cdot \left(1 - e^{-t/\tau}\right) \qquad \tau = R \cdot C
+$$
+
+La **costante di tempo** $\tau$ dice quanto è lento il circuito: dopo $1\tau$ il condensatore è al 63%, dopo $5\tau$ è praticamente carico. La scarica segue la stessa legge, al contrario: $V_C(t) = V_0 \cdot e^{-t/\tau}$.
+
+Questa curva è ovunque. Il nodo interno di un flip-flop che deve caricarsi prima del fronte del clock è un piccolo circuito RC, ed è da lì che nasce il [tempo di setup](../../componenti/setup-e-hold/). Ogni filo e ogni ingresso di un chip hanno un po' di resistenza e un po' di capacità, ed è questo che rende i fronti dei segnali non istantanei.
+
+## Energia
+
+Un condensatore carico immagazzina energia nel campo tra le armature:
+
+$$
+U = \frac{1}{2}\, C \cdot V^2
+$$
+
+È poca rispetto a una batteria, ma può essere restituita in un istante. Per questo i condensatori servono quando bisogna dare molta corrente per poco tempo, come nel flash di una macchina fotografica.
+
+## Lascia passare i cambiamenti
+
+Per una tensione costante, una volta carico, il condensatore è come un circuito aperto: **blocca la corrente continua**. Per una tensione che cambia invece continua a caricarsi e scaricarsi, e lascia passare corrente: più il segnale è veloce, più passa facilmente. Questo lo rende utile per separare la parte variabile di un segnale da quella costante e per costruire filtri.
+
+In **parallelo** le capacità si sommano, come se le armature diventassero più grandi; in **serie** la capacità totale è più piccola di ciascuna:
+
+$$
+C_{parallelo} = C_1 + C_2 \qquad\qquad \frac{1}{C_{serie}} = \frac{1}{C_1} + \frac{1}{C_2}
+$$
+
+## I condensatori nei circuiti embedded
+
+- **Disaccoppiamento**: vicino a ogni piedino di alimentazione di un chip c'è quasi sempre un condensatore da 100 nF. Quando i transistor commutano chiedono corrente a impulsi brevissimi; il condensatore vicino la fornisce subito, prima che arrivi dall'alimentatore lontano, e tiene stabile la tensione.
+- **Condensatori di accumulo** (*bulk*), da decine o centinaia di µF, all'ingresso degli alimentatori, per coprire le variazioni più lente.
+- **Filtri RC**: una resistenza e un condensatore smussano i rimbalzi meccanici di un pulsante (*debounce*) o il rumore su un ingresso analogico.
+- **Circuiti di reset e temporizzazioni**: la carica lenta di un condensatore tiene un microcontrollore in reset finché l'alimentazione non è stabile.
+- **ADC**: molti convertitori analogico-digitali caricano un piccolo condensatore interno con la tensione da misurare (*sample and hold*), e la sorgente deve riuscire a caricarlo in tempo.
+
+I tipi più comuni sono i **ceramici** (piccoli, economici, ottimi per il disaccoppiamento, ma alcuni perdono buona parte della capacità quando sono sotto tensione), gli **elettrolitici** (grandi capacità, ma polarizzati: montati al contrario si rovinano) e quelli al **tantalio** (compatti e stabili, anch'essi polarizzati).
